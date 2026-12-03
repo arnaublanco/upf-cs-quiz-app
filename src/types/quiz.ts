@@ -87,9 +87,15 @@ export type AllResponses = Record<string, QuestionResponses>;
 export interface Response {
   studentName: string;
   questionId: string;
+  questionIndex: number;
   answer: StudentResponse;
   timestamp: number;
   questionType: QuestionType;
+  metadata?: {
+    year?: string;
+    courseId?: string;
+    seminarId?: string;
+  };
 }
 
 export function isMultipleChoiceQuestion(question: Question): question is MultipleChoiceQuestion {
