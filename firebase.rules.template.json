@@ -1,0 +1,42 @@
+{
+  "rules": {
+    "quizState": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email_verified === true && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
+      ".validate": "newData.hasChildren(['isTeacherLed', 'currentQuestionIndex', 'currentQuestionStartedAt', 'showResults', 'isSessionActive', 'academicYear', 'subjectId', 'seminarId', 'locale']) && newData.child('isTeacherLed').isBoolean() && newData.child('currentQuestionIndex').isNumber() && newData.child('currentQuestionStartedAt').isNumber() && newData.child('showResults').isBoolean() && newData.child('isSessionActive').isBoolean() && newData.child('academicYear').isString() && newData.child('subjectId').isString() && newData.child('seminarId').isString() && newData.child('locale').isString() && (newData.child('locale').val() === 'en' || newData.child('locale').val() === 'ca') && newData.child('currentQuestionIndex').val() >= 0 && newData.child('currentQuestionStartedAt').val() >= 0"
+    },
+
+    "responses": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email_verified === true && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'",
+
+      "$academicYear": {
+        "$subjectId": {
+          "$seminarId": {
+            "$questionIndex": {
+              "$studentId": {
+                ".write": "auth != null && auth.uid === $studentId && (!data.exists() || newData.val() === data.val()) && ((newData.isNumber() && newData.val() >= 0 && newData.val() <= 3) || (newData.isString() && newData.val().length > 0 && newData.val().length <= 200))",
+                ".validate": "(newData.isNumber() && newData.val() >= 0 && newData.val() <= 3) || (newData.isString() && newData.val().length > 0 && newData.val().length <= 200)"
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "participants": {
+      ".read": true,
+
+      "$academicYear": {
+        "$subjectId": {
+          "$seminarId": {
+            "$studentId": {
+              ".write": "auth != null && ((auth.uid === $studentId && (!newData.exists() || (newData.isString() && newData.val().length > 0 && newData.val().length <= 50))) || (auth.token.email_verified === true && auth.token.email === 'REPLACE_WITH_ADMIN_EMAIL'))",
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length > 0 && newData.val().length <= 50)"
+            }
+          }
+        }
+      }
+    }
+  }
+}
