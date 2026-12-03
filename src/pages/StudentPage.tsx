@@ -23,7 +23,7 @@ export function StudentPage() {
   const { studentId, loading: authLoading, error: authError } = useAuth();
   const { quizState, connected } = useQuizState();
   const { t } = useQuizLocale();
-  const questions = useQuestions(quizState.subjectId, quizState.seminarId, quizState.locale);
+  const questions = useQuestions(quizState.subjectId, quizState.seminarId);
   const [localIndex, setLocalIndex] = useState(0);
   const [response, setResponse] = useState<StudentResponse | null>(null);
   const [textDraft, setTextDraft] = useState('');
