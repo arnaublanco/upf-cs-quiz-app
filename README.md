@@ -113,3 +113,4 @@ Students use Firebase Anonymous Auth. Instructors use Google sign-in; only email
 - React Router (`BrowserRouter`)
 - Firebase Realtime Database + Anonymous Auth
 - `react-markdown` + `remark-gfm` + `react-syntax-highlighter` (VS Dark Plus theme)
+? Quiz app is now public!
