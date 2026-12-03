@@ -38,12 +38,12 @@ export type RawQuestion =
   | RawFillInTheBlankQuestion
   | RawCodeOutputQuestion;
 
-const questionModules = import.meta.glob('../../data/questions/*/*.json', {
+const questionModules = import.meta.glob('../data/questions/*/*.json', {
   eager: true,
 }) as Record<string, { default: RawQuestion[] }>;
 
 function questionsPath(subjectId: string, seminarId: string): string {
-  return `../../data/questions/${subjectId}/${seminarId}.json`;
+  return `../data/questions/${subjectId}/${seminarId}.json`;
 }
 
 function resolveQuestion(raw: RawQuestion, locale: Locale): Question {
