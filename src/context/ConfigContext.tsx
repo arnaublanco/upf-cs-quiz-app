@@ -17,6 +17,8 @@ interface ConfigContextType {
 
 const ConfigContext = createContext<ConfigContextType | undefined>(undefined);
 
+export { ConfigContext };
+
 export function ConfigProvider({ children, initialConfig }: { children: ReactNode; initialConfig?: QuizConfig }) {
   const [config, setConfig] = useState<QuizConfig | null>(initialConfig || null);
   const [isLoading, setIsLoading] = useState(!initialConfig);

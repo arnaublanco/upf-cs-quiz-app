@@ -12,11 +12,12 @@ import { useQuizLocale } from '../hooks/useQuizLocale';
 import { useQuestions } from '../hooks/useQuestions';
 import { useQuestionTimer } from '../hooks/useQuestionTimer';
 import { useSessionResponses } from '../hooks/useSessionResponses';
-import { submitResponse, joinSession, leaveSession, updateParticipantName, responsePath } from '../lib/quizState';
+import { sessionService, responsesService } from '../services';
 import { parseStudentResponse } from '../lib/answers';
 import { participantNameStorageKey } from '../lib/participants';
 import { getClassHeader } from '../lib/subjects';
 import { database } from '../lib/firebase';
+import { responsePath } from '../lib/quizState';
 import { isTextQuestion, isMultipleChoiceQuestion, type AnswerIndex, type StudentResponse } from '../types/quiz';
 
 export function StudentPage() {
@@ -211,12 +212,12 @@ export function StudentPage() {
       try {
         setJoinError(null);
         if (quizState.isSessionActive || !isParticipantJoinedRef.current) {
-          await joinSession(academicYear, subjectId, seminarId, studentId, studentName);
+          await sessionService.joinSession(academicYear, subjectId, seminarId, studentId, studentName);
           if (!cancelled) {
             isParticipantJoinedRef.current = true;
           }
         } else {
-          await updateParticipantName(academicYear, subjectId, seminarId, studentId, studentName);
+          await sessionService.updateParticipantName(academicYear, subjectId, seminarId, studentId, studentName);
         }
       } catch (err: unknown) {
         if (!cancelled) {
@@ -248,7 +249,7 @@ export function StudentPage() {
 
     return () => {
       isParticipantJoinedRef.current = false;
-      void leaveSession(academicYear, subjectId, seminarId, studentId);
+      void sessionService.leaveSession(academicYear, subjectId, seminarId, studentId);
     };
   }, [
     studentId,
@@ -310,7 +311,7 @@ export function StudentPage() {
       setSubmitError(null);
 
       try {
-        await submitResponse(
+        await responsesService.submitQuestionResponse(
           quizState.academicYear,
           quizState.subjectId,
           quizState.seminarId,
