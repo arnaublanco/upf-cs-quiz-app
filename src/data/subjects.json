@@ -1,0 +1,79 @@
+{
+  "academicYear": "2026-27",
+  "subjects": [
+    {
+      "id": "intro-programming",
+      "name": {
+        "en": "Introduction to Programming",
+        "ca": "Introducció a la Programació"
+      },
+      "seminars": [
+        {
+          "id": "seminar-1",
+          "name": {
+            "en": "Seminar 1",
+            "ca": "Seminari 1"
+          }
+        },
+        {
+          "id": "seminar-2",
+          "name": {
+            "en": "Seminar 2",
+            "ca": "Seminari 2"
+          }
+        },
+        {
+          "id": "seminar-3",
+          "name": {
+            "en": "Seminar 3",
+            "ca": "Seminari 3"
+          }
+        },
+        {
+          "id": "seminar-4",
+          "name": {
+            "en": "Seminar 4",
+            "ca": "Seminari 4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "intro-programming-systems",
+      "name": {
+        "en": "Introduction to Programming Systems",
+        "ca": "Introducció a la Programació de Sistemes"
+      },
+      "seminars": [
+        {
+          "id": "seminar-1",
+          "name": {
+            "en": "Seminar 1",
+            "ca": "Seminari 1"
+          }
+        },
+        {
+          "id": "seminar-2",
+          "name": {
+            "en": "Seminar 2",
+            "ca": "Seminari 2"
+          }
+        },
+        {
+          "id": "seminar-3",
+          "name": {
+            "en": "Seminar 3",
+            "ca": "Seminari 3"
+          }
+        },
+        {
+          "id": "seminar-4",
+          "name": {
+            "en": "Seminar 4",
+            "ca": "Seminari 4"
+          }
+        }
+      ]
+    }
+  ]
+}
