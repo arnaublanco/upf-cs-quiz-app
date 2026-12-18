@@ -1,19 +1,23 @@
-import { GlassButton } from './liquid-glass';
-
 export function LiquidGlassDemo() {
   return (
     <div style={{ padding: '40px', textAlign: 'center' }}>
       <h2>Liquid Glass Components Demo</h2>
+      <p style={{ marginTop: '20px', marginBottom: '30px', color: '#666' }}>
+        Liquid Glass components are installed. We'll integrate them gradually.
+      </p>
       <div style={{ marginTop: '30px', display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-        <GlassButton onClick={() => alert('Primary clicked!')}>
-          Primary Button
-        </GlassButton>
-        <GlassButton material="tinted" className="bg-slate-600 text-white" onClick={() => alert('Secondary clicked!')}>
-          Secondary Button
-        </GlassButton>
-        <GlassButton disabled>
-          Disabled
-        </GlassButton>
+        <button onClick={() => alert('Button clicked!')} style={{
+          padding: '10px 20px',
+          borderRadius: '8px',
+          border: 'none',
+          background: '#0891b2',
+          color: 'white',
+          cursor: 'pointer',
+          fontSize: '14px',
+          fontWeight: 'bold'
+        }}>
+          Sample Button
+        </button>
       </div>
     </div>
   );

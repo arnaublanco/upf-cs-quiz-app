@@ -5,6 +5,9 @@ import { QuestionCard } from '../components/QuestionCard';
 import { QuestionAnswer } from '../components/QuestionAnswer';
 import { QuizSummary } from '../components/QuizSummary';
 import { StudentNameForm } from '../components/StudentNameForm';
+import { QuizSessionCard } from '../components/QuizSessionCard';
+import { QuizAnimatedBackground } from '../components/QuizAnimatedBackground';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { QuestionTimer } from '../components/QuestionTimer';
 import { useAuth } from '../hooks/useAuth';
 import { useQuizState } from '../hooks/useQuizState';
@@ -12,6 +15,7 @@ import { useQuizLocale } from '../hooks/useQuizLocale';
 import { useQuestions } from '../hooks/useQuestions';
 import { useQuestionTimer } from '../hooks/useQuestionTimer';
 import { useSessionResponses } from '../hooks/useSessionResponses';
+import { useSessionParticipants } from '../hooks/useSessionParticipants';
 import { sessionService, responsesService } from '../services';
 import { parseStudentResponse } from '../lib/answers';
 import { participantNameStorageKey } from '../lib/participants';
@@ -25,6 +29,12 @@ export function StudentPage() {
   const { quizState, connected } = useQuizState();
   const { t } = useQuizLocale();
   const questions = useQuestions(quizState.subjectId, quizState.seminarId);
+  const participants = useSessionParticipants(
+    quizState.academicYear,
+    quizState.subjectId,
+    quizState.seminarId,
+    true,
+  );
   const [localIndex, setLocalIndex] = useState(0);
   const [response, setResponse] = useState<StudentResponse | null>(null);
   const [textDraft, setTextDraft] = useState('');
@@ -437,8 +447,12 @@ export function StudentPage() {
 
   if (!quizState.isSessionActive && !showSummary) {
     return (
-      <Layout {...layoutProps}>
-        <div className="quiz-card p-8 text-center">
+      <Layout {...layoutProps} hideHeader>
+        <div className="relative min-h-screen flex flex-col items-center justify-center gap-6">
+          <QuizAnimatedBackground />
+          <div className="fixed top-4 right-4 z-50">
+            <ThemeToggle />
+          </div>
           {isEditingName ? (
             <StudentNameForm
               embedded
@@ -448,26 +462,18 @@ export function StudentPage() {
               onCancel={() => setIsEditingName(false)}
             />
           ) : (
-            <>
-              <p className="text-lg font-medium quiz-text-body">{t('student.waitingTitle')}</p>
-              <p className="mt-2 text-sm quiz-text-muted">{t('student.waitingDescription')}</p>
-              {studentName ? (
-                <p className="mt-4 text-sm quiz-text-muted">
-                  <span>{studentName}</span>
-                  {' · '}
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingName(true)}
-                    className="text-cyan-600 underline-offset-2 hover:underline dark:text-cyan-400"
-                  >
-                    {t('student.editName')}
-                  </button>
-                </p>
-              ) : null}
-            </>
+            <QuizSessionCard
+              title={classHeader.title}
+              seminar={classHeader.subtitle}
+              university="Universitat Pompeu Fabra"
+              status="waiting"
+              participantCount={Object.keys(participants).length}
+              studentName={studentName}
+              onEditName={() => setIsEditingName(true)}
+            />
           )}
           {joinError ? (
-            <p className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+            <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
               {joinError}
             </p>
           ) : null}
