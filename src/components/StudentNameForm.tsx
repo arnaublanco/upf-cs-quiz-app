@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { normalizeParticipantName } from '../lib/participants';
 import { useQuizLocale } from '../hooks/useQuizLocale';
+import { GlassInput, GlassButton } from './liquid-glass';
 
 interface StudentNameFormProps {
   onSubmit: (name: string) => void;
@@ -49,7 +50,7 @@ export function StudentNameForm({
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <label className="block">
           <span className="mb-2 block text-sm font-medium quiz-text-body">{t('student.nameLabel')}</span>
-          <input
+          <GlassInput
             type="text"
             value={name}
             onChange={(event) => {
@@ -58,26 +59,26 @@ export function StudentNameForm({
             }}
             maxLength={50}
             autoComplete="name"
-            className="quiz-input w-full px-4 py-3"
             placeholder={t('student.namePlaceholder')}
+            clearable
+            clearLabel={t('common.clear') || 'Clear'}
+            className="w-full"
           />
         </label>
         {error ? <p className="text-sm text-rose-400">{error}</p> : null}
         <div className={onCancel ? 'flex gap-3' : undefined}>
           {onCancel ? (
-            <button type="button" onClick={onCancel} className="quiz-border-btn flex-1 px-4 py-3">
+            <GlassButton type="button" onClick={onCancel} className="flex-1">
               {t('common.cancel')}
-            </button>
+            </GlassButton>
           ) : null}
-          <button
+          <GlassButton
             type="submit"
             disabled={!name.trim()}
-            className={`rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50 ${
-              onCancel ? 'flex-1' : 'w-full'
-            }`}
+            className={onCancel ? 'flex-1' : 'w-full'}
           >
             {isEdit ? t('student.saveName') : t('student.joinClass')}
-          </button>
+          </GlassButton>
         </div>
       </form>
     </div>
