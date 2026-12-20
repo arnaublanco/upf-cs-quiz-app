@@ -52,6 +52,17 @@ npm run dev
 
 Open `http://localhost:5173/quiz/` (Vite serves with the `/quiz/` base path).
 
+## Institution
+
+The university name and logo live in `src/data/institution.json`. A fork changes that file, not the screens.
+
+- `name` is the accessible label, and the text shown when there is no logo.
+- `shortName` is used in the browser tab (`UPF — Quiz`).
+- `logo` is a path under the deployed site, after the Vite base (`brand/logo.png` is `public/brand/logo.png`), or an absolute URL. Leave it out to show `name` as text.
+- `logoOnDark` is an optional second file used on the dark theme. If you only set `logo`, that image is used in both themes.
+
+The files in `public/brand/` are the Universitat Pompeu Fabra mark: `logo.png` for light theme and `logo-dark.png` for dark. They belong to UPF. Swap in your own logos if you use this app for another institution.
+
 ### 5. Build for GitHub Pages
 
 ```bash
