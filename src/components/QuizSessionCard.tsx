@@ -38,7 +38,7 @@ export function QuizSessionCard({
       </div>
 
       {/* Divider */}
-      <div className="mb-4 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent dark:via-slate-700" />
+      <div className="mb-4 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent dark:via-neutral-700" />
 
       {/* Status */}
       <div className="mb-3 space-y-2">

@@ -112,13 +112,13 @@ export function QuizSummary({
                   {t('common.question')} {index + 1}
                 </p>
                 {question.type ? (
-                  <span className="rounded-full border border-slate-300 px-2 py-0.5 text-xs quiz-text-muted dark:border-slate-600">
+                  <span className="rounded-full border border-slate-300 px-2 py-0.5 text-xs quiz-text-muted dark:border-neutral-600">
                     {questionTypeLabels[question.type]}
                   </span>
                 ) : null}
               </div>
               {isCorrect === null ? (
-                <span className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium quiz-text-muted dark:border-slate-600">
+                <span className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium quiz-text-muted dark:border-neutral-600">
                   {t('common.notAnswered')}
                 </span>
               ) : isCorrect ? (
@@ -132,7 +132,7 @@ export function QuizSummary({
               )}
             </div>
 
-            <div className="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700">
+            <div className="mt-4 border-t border-slate-200 pt-4 dark:border-neutral-700">
               <QuestionCard
                 embedded
                 markdown={question.question}
@@ -142,7 +142,7 @@ export function QuizSummary({
               />
             </div>
 
-            <dl className="mt-4 space-y-3 border-t border-slate-200 pt-4 text-sm dark:border-slate-700">
+            <dl className="mt-4 space-y-3 border-t border-slate-200 pt-4 text-sm dark:border-neutral-700">
               <div>
                 <dt className="font-medium quiz-text-muted">{t('summary.yourAnswer')}</dt>
                 <dd
@@ -177,7 +177,7 @@ export function QuizSummary({
                       })}
                     </span>
                   </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-neutral-800">
                     <div
                       className="h-full rounded-full bg-cyan-500 transition-all duration-500"
                       style={{ width: `${classStats.percent}%` }}

@@ -21,7 +21,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+  @apply bg-slate-50 text-slate-900 dark:bg-neutral-950 dark:text-neutral-100;
 }
 
 #root {
@@ -34,19 +34,19 @@ button {
 
 @layer components {
   .quiz-page {
-    @apply min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+    @apply min-h-screen bg-slate-50 text-slate-900 dark:bg-neutral-950 dark:text-neutral-100;
   }
 
   .quiz-header {
-    @apply border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-900/80;
+    @apply border-b border-slate-200 bg-white/80 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/80;
   }
 
   .quiz-card {
-    @apply rounded-2xl border border-slate-200 bg-white/90 shadow-lg shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900/60 dark:shadow-black/20;
+    @apply rounded-2xl border border-slate-200 bg-white/90 shadow-lg shadow-slate-200/50 dark:border-neutral-800 dark:bg-neutral-900/60 dark:shadow-black/20;
   }
 
   .quiz-card-muted {
-    @apply rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40;
+    @apply rounded-xl border border-slate-200 bg-slate-50 dark:border-neutral-800 dark:bg-neutral-900/40;
   }
 
   .quiz-danger-card {
@@ -54,19 +54,19 @@ button {
   }
 
   .quiz-heading {
-    @apply font-semibold text-slate-900 dark:text-slate-100;
+    @apply font-semibold text-slate-900 dark:text-neutral-100;
   }
 
   .quiz-text-body {
-    @apply text-slate-700 dark:text-slate-200;
+    @apply text-slate-700 dark:text-neutral-200;
   }
 
   .quiz-text-muted {
-    @apply text-slate-500 dark:text-slate-400;
+    @apply text-slate-500 dark:text-neutral-400;
   }
 
   .quiz-text-subtle {
-    @apply text-slate-400 dark:text-slate-500;
+    @apply text-slate-400 dark:text-neutral-500;
   }
 
   .quiz-accent {
@@ -78,39 +78,39 @@ button {
   }
 
   .quiz-border-btn {
-    @apply rounded-xl border border-slate-300 text-sm font-medium text-slate-700 transition hover:border-cyan-500 hover:text-cyan-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:text-cyan-300;
+    @apply rounded-xl border border-slate-300 text-sm font-medium text-slate-700 transition hover:border-cyan-500 hover:text-cyan-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-200 dark:hover:text-cyan-300;
   }
 
   .quiz-nav-link {
-    @apply rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 transition hover:border-cyan-500 hover:text-cyan-700 dark:border-slate-700 dark:text-slate-300 dark:hover:text-cyan-300;
+    @apply rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 transition hover:border-cyan-500 hover:text-cyan-700 dark:border-neutral-700 dark:text-neutral-300 dark:hover:text-cyan-300;
   }
 
   .quiz-icon-btn {
-    @apply flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:border-cyan-500 hover:text-cyan-700 dark:border-slate-700 dark:text-slate-300 dark:hover:text-cyan-300;
+    @apply flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:border-cyan-500 hover:text-cyan-700 dark:border-neutral-700 dark:text-neutral-300 dark:hover:text-cyan-300;
   }
 
   .quiz-badge {
-    @apply flex items-center gap-2 rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300;
+    @apply flex items-center gap-2 rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 dark:border-neutral-700 dark:text-neutral-300;
   }
 
   .quiz-input {
-    @apply w-full rounded-xl border border-slate-300 bg-white text-slate-900 outline-none focus:border-cyan-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100;
+    @apply w-full rounded-xl border border-slate-300 bg-white text-slate-900 outline-none focus:border-cyan-500 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100;
   }
 
   .quiz-select {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100;
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-cyan-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100;
   }
 
   .quiz-option-default {
-    @apply border-slate-300 bg-slate-50 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:border-slate-500;
+    @apply border-neutral-950/15 bg-transparent dark:border-white/20;
   }
 
   .quiz-option-label {
-    @apply border-slate-400 text-cyan-700 dark:border-slate-600 dark:text-cyan-300;
+    @apply border-neutral-950/15 text-cyan-700 dark:border-white/20 dark:text-cyan-300;
   }
 
   .quiz-inline-code {
-    @apply rounded bg-slate-200 px-1.5 py-0.5 font-mono text-sm text-cyan-800 dark:bg-slate-800 dark:text-cyan-300;
+    @apply rounded bg-slate-200 px-1.5 py-0.5 font-mono text-sm text-cyan-800 dark:bg-neutral-800 dark:text-cyan-300;
   }
 
   .quiz-prose {
@@ -118,6 +118,6 @@ button {
   }
 
   .quiz-toggle-off {
-    @apply bg-slate-300 dark:bg-slate-700;
+    @apply bg-slate-300 dark:bg-neutral-700;
   }
 }

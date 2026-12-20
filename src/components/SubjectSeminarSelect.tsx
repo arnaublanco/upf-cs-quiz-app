@@ -1,5 +1,6 @@
 import { useQuizLocale } from '../hooks/useQuizLocale';
 import { academicYear, getSubject, getSubjects } from '../lib/subjects';
+import { GlassSelect } from './liquid-glass/glass-select';
 
 interface SubjectSeminarSelectProps {
   subjectId: string;
@@ -19,48 +20,34 @@ export function SubjectSeminarSelect({
   const { locale, t } = useQuizLocale();
   const subjects = getSubjects(locale);
   const subject = getSubject(subjectId, locale) ?? subjects[0];
-  const seminars = subject.seminars;
 
   return (
     <div className="space-y-3">
-      <div className="quiz-card-muted px-4 py-3">
-        <p className="text-sm font-medium quiz-text-body">{t('common.academicYear')}</p>
-        <p className="mt-0.5 text-sm quiz-accent-strong">{academicYear}</p>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <GlassSelect
+          className="w-full! max-w-none"
+          label={t('common.subject')}
+          value={subjectId}
+          disabled={disabled}
+          options={subjects.map((item) => ({ value: item.id, label: item.name }))}
+          onValueChange={(next) => {
+            if (next) onSubjectChange(next);
+          }}
+        />
+        <GlassSelect
+          className="w-full! max-w-none"
+          label={t('common.seminar')}
+          value={seminarId}
+          disabled={disabled}
+          options={subject.seminars.map((seminar) => ({ value: seminar.id, label: seminar.name }))}
+          onValueChange={(next) => {
+            if (next) onSeminarChange(next);
+          }}
+        />
       </div>
-
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_9rem] sm:items-end">
-        <label className="block min-w-0">
-          <span className="mb-1.5 block text-sm font-medium quiz-text-body">{t('common.subject')}</span>
-          <select
-            className="quiz-select w-full"
-            value={subjectId}
-            disabled={disabled}
-            onChange={(event) => onSubjectChange(event.target.value)}
-          >
-            {subjects.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="block sm:w-36">
-          <span className="mb-1.5 block text-sm font-medium quiz-text-body">{t('common.seminar')}</span>
-          <select
-            className="quiz-select w-full"
-            value={seminarId}
-            disabled={disabled}
-            onChange={(event) => onSeminarChange(event.target.value)}
-          >
-            {seminars.map((seminar) => (
-              <option key={seminar.id} value={seminar.id}>
-                {seminar.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <p className="text-xs quiz-text-subtle">
+        {t('common.academicYear')} {academicYear}
+      </p>
     </div>
   );
 }

@@ -29,7 +29,7 @@ export function ResponseChart({
   const { counts, total } = buildDistribution(responses);
 
   return (
-    <section className="quiz-card p-6">
+    <section className="rounded-[28px] border border-neutral-950/15 p-6 dark:border-white/20">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold quiz-heading">{t('responses.liveResponses')}</h2>
@@ -67,7 +67,7 @@ export function ResponseChart({
                     {count} ({percent}%)
                   </span>
                 </div>
-                <div className="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div className="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-neutral-800">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       isCorrect ? 'bg-emerald-500' : 'bg-cyan-500'

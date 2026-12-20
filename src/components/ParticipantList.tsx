@@ -24,7 +24,7 @@ export function ParticipantList({ participants, emptyMessage }: ParticipantListP
         {entries.map(({ studentId, name }) => (
           <li
             key={studentId}
-            className="rounded-full border border-slate-300 px-3 py-1 text-sm quiz-text-body dark:border-slate-600"
+            className="rounded-full border border-slate-300 px-3 py-1 text-sm quiz-text-body dark:border-neutral-600"
           >
             {name}
           </li>

@@ -35,7 +35,7 @@ export function AnswerOptions({
         } else if (isSelected) {
           className += ' border-cyan-500 bg-cyan-500/10';
         } else {
-          className += ' quiz-option-default';
+          className += ' border-neutral-950/15! bg-transparent dark:border-white/20!';
         }
 
         if (disabled) {

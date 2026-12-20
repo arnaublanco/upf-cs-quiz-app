@@ -93,7 +93,7 @@ export function QuestionCard({
           {t('common.questionOf', { current: questionNumber, total: totalQuestions })}
         </p>
         {questionType ? (
-          <span className="rounded-full border border-slate-300 px-2 py-0.5 text-xs quiz-text-muted dark:border-slate-600">
+          <span className="rounded-full border border-slate-300 px-2 py-0.5 text-xs quiz-text-muted dark:border-neutral-600">
             {typeLabels[questionType]}
           </span>
         ) : null}

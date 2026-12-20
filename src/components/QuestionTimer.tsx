@@ -37,7 +37,7 @@ export function QuestionTimer({
           {expired ? t('timer.timeUp') : formatCountdown(remainingSeconds)}
         </span>
       </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-neutral-800">
         <div
           className={`h-full rounded-full transition-all duration-300 ${
             expired ? 'bg-rose-500' : urgent ? 'bg-amber-500' : 'bg-cyan-500'
