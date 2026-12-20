@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { normalizeParticipantName } from '../lib/participants';
 import { useQuizLocale } from '../hooks/useQuizLocale';
+import { GlassButton } from './liquid-glass';
 
 interface StudentNameFormProps {
   onSubmit: (name: string) => void;
@@ -63,21 +64,27 @@ export function StudentNameForm({
           />
         </label>
         {error ? <p className="text-sm text-rose-400">{error}</p> : null}
-        <div className={onCancel ? 'flex gap-3' : undefined}>
+        <div className={onCancel ? 'flex items-center gap-3' : undefined}>
           {onCancel ? (
-            <button type="button" onClick={onCancel} className="quiz-border-btn flex-1 px-4 py-3">
+            <GlassButton
+              type="button"
+              size="lg"
+              material="tinted"
+              className="flex-1 bg-blue-600 text-white"
+              onClick={onCancel}
+            >
               {t('common.cancel')}
-            </button>
+            </GlassButton>
           ) : null}
-          <button
+          <GlassButton
             type="submit"
+            size="lg"
+            material="tinted"
             disabled={!name.trim()}
-            className={`rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50 ${
-              onCancel ? 'flex-1' : 'w-full'
-            }`}
+            className={`bg-blue-600 text-white ${onCancel ? 'flex-1' : 'w-full'}`}
           >
             {isEdit ? t('student.saveName') : t('student.joinClass')}
-          </button>
+          </GlassButton>
         </div>
       </form>
     </div>

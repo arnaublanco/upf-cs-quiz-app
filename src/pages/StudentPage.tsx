@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onValue, ref, type DataSnapshot } from 'firebase/database';
 import { Layout } from '../components/Layout';
+import { GlassButton } from '../components/liquid-glass';
 import { QuestionCard } from '../components/QuestionCard';
 import { QuestionAnswer } from '../components/QuestionAnswer';
 import { QuizSummary } from '../components/QuizSummary';
 import { StudentNameForm } from '../components/StudentNameForm';
+import { InstitutionLogo } from '../components/InstitutionLogo';
 import { QuizSessionCard } from '../components/QuizSessionCard';
 import { QuizAnimatedBackground } from '../components/QuizAnimatedBackground';
 import { ThemeToggle } from '../components/ThemeToggle';
@@ -448,35 +450,37 @@ export function StudentPage() {
   if (!quizState.isSessionActive && !showSummary) {
     return (
       <Layout {...layoutProps} hideHeader>
-        <div className="relative min-h-screen flex flex-col items-center justify-center gap-6">
+        <div className="relative flex min-h-dvh w-full items-center justify-center px-4">
           <QuizAnimatedBackground />
           <div className="fixed top-4 right-4 z-50">
             <ThemeToggle />
           </div>
-          {isEditingName ? (
-            <StudentNameForm
-              embedded
-              mode="edit"
-              initialName={studentName ?? ''}
-              onSubmit={handleNameSubmit}
-              onCancel={() => setIsEditingName(false)}
-            />
-          ) : (
-            <QuizSessionCard
-              title={classHeader.title}
-              seminar={classHeader.subtitle}
-              university="Universitat Pompeu Fabra"
-              status="waiting"
-              participantCount={Object.keys(participants).length}
-              studentName={studentName}
-              onEditName={() => setIsEditingName(true)}
-            />
-          )}
-          {joinError ? (
-            <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
-              {joinError}
-            </p>
-          ) : null}
+          <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6">
+            <InstitutionLogo className="absolute bottom-full left-1/2 mb-6 h-20 w-auto max-w-[min(100%,20rem)] -translate-x-1/2 object-contain" />
+            {isEditingName ? (
+              <StudentNameForm
+                embedded
+                mode="edit"
+                initialName={studentName ?? ''}
+                onSubmit={handleNameSubmit}
+                onCancel={() => setIsEditingName(false)}
+              />
+            ) : (
+              <QuizSessionCard
+                title={classHeader.title}
+                seminar={classHeader.subtitle}
+                status="waiting"
+                participantCount={Object.keys(participants).length}
+                studentName={studentName}
+                onEditName={() => setIsEditingName(true)}
+              />
+            )}
+            {joinError ? (
+              <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+                {joinError}
+              </p>
+            ) : null}
+          </div>
         </div>
       </Layout>
     );
@@ -561,16 +565,17 @@ export function StudentPage() {
           <span className="text-sm quiz-text-muted">
             {localIndex + 1} / {questions.length}
           </span>
-          <button
-            type="button"
+          <GlassButton
+            size="lg"
+            material="tinted"
+            className="bg-blue-600 text-white"
             onClick={() => {
               void handleAdvanceQuestion();
             }}
             disabled={!canAdvance}
-            className="quiz-border-btn px-5 py-2.5"
           >
             {isLastQuestion ? t('common.finish') : t('common.next')}
-          </button>
+          </GlassButton>
         </div>
       ) : null}
     </Layout>

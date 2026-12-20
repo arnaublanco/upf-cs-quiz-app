@@ -3,7 +3,6 @@ import { GlassCard } from './liquid-glass';
 interface QuizSessionCardProps {
   title: string;
   seminar: string;
-  university: string;
   status: 'waiting' | 'active' | 'finished';
   participantCount: number;
   studentName: string | null;
@@ -13,7 +12,6 @@ interface QuizSessionCardProps {
 export function QuizSessionCard({
   title,
   seminar,
-  university,
   status,
   participantCount,
   studentName,
@@ -35,7 +33,6 @@ export function QuizSessionCard({
     <GlassCard live className="w-full max-w-md p-6">
       {/* Title and Seminar Info */}
       <div className="mb-4">
-        <p className="text-xs font-semibold quiz-accent">{university}</p>
         <h3 className="text-lg font-semibold quiz-heading">{title}</h3>
         <p className="mt-1 text-sm quiz-text-muted">{seminar}</p>
       </div>

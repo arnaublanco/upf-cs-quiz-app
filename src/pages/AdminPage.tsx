@@ -1,5 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { InstitutionLogo } from '../components/InstitutionLogo';
 import { Layout } from '../components/Layout';
+import { GlassButton, GlassCard } from '../components/liquid-glass';
+import { QuizAnimatedBackground } from '../components/QuizAnimatedBackground';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { QuestionCard } from '../components/QuestionCard';
 import { QuestionPreviewAnswers } from '../components/QuestionPreviewAnswers';
 import { ResponseInsights } from '../components/ResponseInsights';
@@ -87,6 +91,29 @@ function Toggle({
   );
 }
 
+function AdminStage({
+  connected,
+  children,
+}: {
+  connected: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Layout connected={connected} title="" hideHeader>
+      <div className="relative flex min-h-dvh w-full items-center justify-center px-4">
+        <QuizAnimatedBackground />
+        <div className="fixed top-4 right-4 z-50">
+          <ThemeToggle />
+        </div>
+        <div className="relative z-10 w-full max-w-md">
+          <InstitutionLogo className="absolute bottom-full left-1/2 mb-6 h-20 w-auto max-w-[min(100%,20rem)] -translate-x-1/2 object-contain" />
+          {children}
+        </div>
+      </div>
+    </Layout>
+  );
+}
+
 function AdminSignInGate({
   onSignIn,
   error,
@@ -101,8 +128,8 @@ function AdminSignInGate({
   const { t } = useQuizLocale();
 
   return (
-    <div className="mx-auto max-w-md quiz-card p-8">
-      <h2 className="text-xl font-semibold quiz-heading">{t('admin.instructorAccess')}</h2>
+    <GlassCard live className="w-full max-w-md p-6">
+      <h3 className="text-lg font-semibold quiz-heading">{t('admin.instructorAccess')}</h3>
       <p className="mt-2 text-sm quiz-text-muted">{t('admin.signInDescription')}</p>
       <div className="mt-6 space-y-4">
         {missingConfig ? (
@@ -110,21 +137,23 @@ function AdminSignInGate({
             {t('admin.missingAdminEmails')}
           </p>
         ) : (
-          <button
-            type="button"
+          <GlassButton
+            size="lg"
+            material="tinted"
+            className="w-full bg-blue-600 text-white"
             disabled={loading}
+            icon={<span className="text-base font-semibold text-white">G</span>}
+            iconPosition="start"
             onClick={() => {
               void onSignIn();
             }}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-900"
           >
-            <span className="text-base font-semibold text-[#4285F4]">G</span>
-            <span>{loading ? t('admin.loggingIn') : t('admin.signInWithGoogle')}</span>
-          </button>
+            {loading ? t('admin.loggingIn') : t('admin.signInWithGoogle')}
+          </GlassButton>
         )}
         {error ? <p className="text-sm text-rose-400">{error}</p> : null}
       </div>
-    </div>
+    </GlassCard>
   );
 }
 
@@ -139,22 +168,23 @@ function AdminAccessDenied({
   const [loading, setLoading] = useState(false);
 
   return (
-    <div className="mx-auto max-w-md quiz-card p-8 text-center">
-      <h2 className="text-xl font-semibold quiz-heading">{t('admin.instructorAccess')}</h2>
+    <GlassCard live className="w-full max-w-md p-6">
+      <h3 className="text-lg font-semibold quiz-heading">{t('admin.instructorAccess')}</h3>
       <p className="mt-2 text-sm quiz-text-muted">{t('admin.accessDenied')}</p>
       <p className="mt-4 text-sm quiz-text-body">{email}</p>
-      <button
-        type="button"
+      <GlassButton
+        size="lg"
+        material="tinted"
+        className="mt-6 bg-blue-600 text-white"
         disabled={loading}
         onClick={() => {
           setLoading(true);
           void onSignOut().finally(() => setLoading(false));
         }}
-        className="quiz-border-btn mt-6 px-5 py-2.5"
       >
         {t('admin.signOut')}
-      </button>
-    </div>
+      </GlassButton>
+    </GlassCard>
   );
 }
 
@@ -244,23 +274,27 @@ export function AdminPage() {
 
   if (authLoading) {
     return (
-      <Layout connected={false} title={classHeader.title} subtitle={classHeader.subtitle}>
-        <p className="quiz-text-muted">{t('common.signingIn')}</p>
-      </Layout>
+      <AdminStage connected={false}>
+        <GlassCard live className="w-full max-w-md p-6">
+          <p className="text-sm quiz-text-muted">{t('common.signingIn')}</p>
+        </GlassCard>
+      </AdminStage>
     );
   }
 
   if (authError) {
     return (
-      <Layout connected={false} title={classHeader.title} subtitle={classHeader.subtitle}>
-        <p className="text-rose-300">{authError}</p>
-      </Layout>
+      <AdminStage connected={false}>
+        <GlassCard live className="w-full max-w-md p-6">
+          <p className="text-sm text-rose-300">{authError}</p>
+        </GlassCard>
+      </AdminStage>
     );
   }
 
   if (!user) {
     return (
-      <Layout connected={connected} title={classHeader.title} subtitle={classHeader.subtitle}>
+      <AdminStage connected={connected}>
         <AdminSignInGate
           missingConfig={missingAdminConfig}
           loading={signInLoading}
@@ -277,18 +311,18 @@ export function AdminPage() {
             }
           }}
         />
-      </Layout>
+      </AdminStage>
     );
   }
 
   if (!isAdmin) {
     return (
-      <Layout connected={connected} title={classHeader.title} subtitle={classHeader.subtitle}>
+      <AdminStage connected={connected}>
         <AdminAccessDenied
           email={user.email ?? user.id}
           onSignOut={() => authService.signOut()}
         />
-      </Layout>
+      </AdminStage>
     );
   }
 
@@ -372,14 +406,15 @@ export function AdminPage() {
                           })}
                         </p>
                       </div>
-                      <button
-                        type="button"
+                      <GlassButton
+                        size="lg"
+                        material="tinted"
+                        className="bg-blue-600 text-white"
                         disabled={busy}
                         onClick={() => runAction(() => updateQuizState({ isSessionActive: false }))}
-                        className="quiz-border-btn px-4 py-2"
                       >
                         {t('admin.endQuiz')}
-                      </button>
+                      </GlassButton>
                     </div>
                     <ParticipantList
                       participants={participants}
@@ -398,8 +433,10 @@ export function AdminPage() {
                         })}
                       </p>
                       {participantCount > 0 ? (
-                        <button
-                          type="button"
+                        <GlassButton
+                          size="md"
+                          material="tinted"
+                          className="bg-blue-600 text-white"
                           disabled={busy}
                           onClick={() => {
                             if (!window.confirm(t('admin.clearWaitingListConfirm'))) {
@@ -413,18 +450,19 @@ export function AdminPage() {
                               ),
                             );
                           }}
-                          className="quiz-border-btn px-3 py-1.5 text-sm"
                         >
                           {t('admin.clearWaitingList')}
-                        </button>
+                        </GlassButton>
                       ) : null}
                     </div>
                     <ParticipantList
                       participants={participants}
                       emptyMessage={t('admin.noParticipantsYet')}
                     />
-                    <button
-                      type="button"
+                    <GlassButton
+                      size="lg"
+                      material="tinted"
+                      className="mt-4 bg-blue-600 text-white"
                       disabled={busy || questions.length === 0}
                       onClick={() => {
                         if (!window.confirm(t('admin.startQuizConfirm'))) {
@@ -438,10 +476,9 @@ export function AdminPage() {
                           ),
                         );
                       }}
-                      className="mt-4 rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-white transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {t('admin.startQuiz')}
-                    </button>
+                    </GlassButton>
                   </div>
                 )}
               </div>
@@ -485,19 +522,22 @@ export function AdminPage() {
                   questionType={currentQuestion.type}
                 />
                 <QuestionPreviewAnswers question={currentQuestion} />
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                  <GlassButton
+                    size="lg"
+                    material="tinted"
+                    className="bg-blue-600 text-white"
                     disabled={busy || questions.length === 0 || questionIndex === 0}
                     onClick={() =>
                       runAction(() => setCurrentQuestionIndex(Math.max(0, questionIndex - 1)))
                     }
-                    className="quiz-border-btn px-4 py-2"
                   >
                     {t('common.previous')}
-                  </button>
-                  <button
-                    type="button"
+                  </GlassButton>
+                  <GlassButton
+                    size="lg"
+                    material="tinted"
+                    className="bg-blue-600 text-white"
                     disabled={
                       busy || questions.length === 0 || questionIndex >= questions.length - 1
                     }
@@ -508,10 +548,9 @@ export function AdminPage() {
                         ),
                       )
                     }
-                    className="quiz-border-btn px-4 py-2"
                   >
                     {t('common.next')}
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
             </>

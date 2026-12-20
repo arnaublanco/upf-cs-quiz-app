@@ -2,7 +2,9 @@ import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useQuizLocale } from '../hooks/useQuizLocale';
 import { ConnectionStatus } from './ConnectionStatus';
+import { InstitutionLogo } from './InstitutionLogo';
 import { ThemeToggle } from './ThemeToggle';
+import { GlassButton } from './liquid-glass';
 
 interface LayoutProps {
   children: ReactNode;
@@ -33,30 +35,33 @@ export function Layout({
         <header className="quiz-header">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
             <div>
-              <p className="text-xs font-semibold quiz-accent sm:text-sm">
-                Universitat Pompeu Fabra
-              </p>
-              <h1 className="text-lg font-semibold sm:text-xl">{title}</h1>
+              <InstitutionLogo className="h-10 w-auto max-w-[12rem] object-contain" />
+              <h1 className="mt-1 text-lg font-semibold sm:text-xl">{title}</h1>
               {subtitle ? <p className="mt-0.5 text-sm quiz-text-muted">{subtitle}</p> : null}
             </div>
             <div className="flex items-center gap-3">
-              <ConnectionStatus connected={connected} />
+              {!isAdmin ? <ConnectionStatus connected={connected} /> : null}
               <ThemeToggle />
               {isAdmin && onAdminExit ? (
-                <button
-                  type="button"
+                <GlassButton
+                  size="md"
+                  material="tinted"
+                  className="bg-blue-600 text-white"
                   onClick={onAdminExit}
                   disabled={adminExitDisabled}
-                  className="quiz-nav-link disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t('common.exit')}
-                </button>
+                </GlassButton>
               ) : null}
             </div>
           </div>
         </header>
       )}
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{children}</main>
+      {hideHeader ? (
+        children
+      ) : (
+        <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{children}</main>
+      )}
     </div>
   );
 }

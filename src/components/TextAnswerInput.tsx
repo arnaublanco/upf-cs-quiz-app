@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { getTextPrompt, isCorrectResponse } from '../lib/answers';
 import type { Question, StudentResponse } from '../types/quiz';
 import { useQuizLocale } from '../hooks/useQuizLocale';
+import { GlassButton } from './liquid-glass';
 
 interface TextAnswerInputProps {
   question: Question;
@@ -75,17 +76,19 @@ export function TextAnswerInput({
       </label>
 
       {showSubmitButton && (!hasSubmitted || showFeedback) ? (
-        <button
+        <GlassButton
           type="submit"
+          size="lg"
+          material="tinted"
+          className="bg-blue-600 text-white"
           disabled={disabled || submitting || !value.trim() || (hasSubmitted && !showFeedback)}
-          className="quiz-border-btn px-5 py-2.5 disabled:opacity-50"
         >
           {submitting
             ? t('textAnswer.submitting')
             : hasSubmitted
               ? t('textAnswer.submitted')
               : t('textAnswer.submitAnswer')}
-        </button>
+        </GlassButton>
       ) : null}
 
       {showSubmitButton && hasSubmitted && !showFeedback ? (
