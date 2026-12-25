@@ -2,9 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { useTheme } from '../context/ThemeContext';
 import { useQuizLocale } from '../hooks/useQuizLocale';
 
 import type { QuestionType } from '../types/quiz';
@@ -15,6 +13,10 @@ interface QuestionCardProps {
   totalQuestions: number;
   questionType?: QuestionType;
   embedded?: boolean;
+  classTitle?: string;
+  classSubtitle?: string;
+  timer?: ReactNode;
+  children?: ReactNode;
 }
 
 export function QuestionCard({
@@ -23,10 +25,13 @@ export function QuestionCard({
   totalQuestions,
   questionType,
   embedded = false,
+  classTitle,
+  classSubtitle,
+  timer,
+  children,
 }: QuestionCardProps) {
-  const { theme } = useTheme();
   const { t } = useQuizLocale();
-  const codeStyle = theme === 'dark' ? vscDarkPlus : oneLight;
+  const codeStyle = vscDarkPlus;
 
   const typeLabels: Record<QuestionType, string> = {
     'multiple-choice': t('questionType.multipleChoice'),
@@ -36,8 +41,8 @@ export function QuestionCard({
 
   const components = useMemo(
     () => ({
-      h2({ children }: { children?: ReactNode }) {
-        return <h2 className="mb-4 text-xl font-semibold quiz-heading">{children}</h2>;
+      h2() {
+        return null;
       },
       p({ children }: { children?: ReactNode }) {
         return <p className="mb-4 leading-relaxed quiz-text-body">{children}</p>;
@@ -87,7 +92,17 @@ export function QuestionCard({
       </ReactMarkdown>
     </div>
   ) : (
-    <article className="quiz-card p-6">
+    <article className="quiz-card overflow-hidden">
+      {timer ? (
+        <div className="px-6 pt-4">{timer}</div>
+      ) : null}
+      <div className="p-6">
+      {classTitle ? (
+        <div className="mb-4">
+          <p className="text-xl font-semibold quiz-heading">{classTitle}</p>
+          {classSubtitle ? <p className="mt-0.5 text-base quiz-text-muted">{classSubtitle}</p> : null}
+        </div>
+      ) : null}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <p className="text-sm font-medium quiz-accent">
           {t('common.questionOf', { current: questionNumber, total: totalQuestions })}
@@ -102,6 +117,8 @@ export function QuestionCard({
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
           {markdown}
         </ReactMarkdown>
+      </div>
+      {children}
       </div>
     </article>
   );

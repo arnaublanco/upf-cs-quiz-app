@@ -526,22 +526,25 @@ export function StudentPage() {
   }
 
   return (
-    <Layout {...layoutProps}>
-      {currentQuestion ? (
-        <QuestionTimer
-          timeLimitSeconds={currentQuestion.timeLimitSeconds}
-          remainingSeconds={timer.remainingSeconds}
-          expired={timer.expired}
-          active={timer.active}
-        />
-      ) : null}
+    <Layout {...layoutProps} compact>
       <QuestionCard
         markdown={currentQuestion.question}
         questionNumber={clampedIndex + 1}
         totalQuestions={questions.length}
         questionType={currentQuestion.type}
-      />
-
+        classTitle={classHeader.title}
+        classSubtitle={classHeader.subtitle}
+        timer={
+          timer.active ? (
+            <QuestionTimer
+              timeLimitSeconds={currentQuestion.timeLimitSeconds}
+              remainingSeconds={timer.remainingSeconds}
+              expired={timer.expired}
+              active={timer.active}
+            />
+          ) : null
+        }
+      >
       <QuestionAnswer
         question={currentQuestion}
         response={response}
@@ -555,6 +558,7 @@ export function StudentPage() {
         showFeedback={showFeedback}
         submitting={submitting}
       />
+      </QuestionCard>
 
       {submitError ? (
         <p className="mt-4 text-sm text-rose-400">{submitError}</p>

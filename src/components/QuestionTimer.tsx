@@ -23,7 +23,7 @@ export function QuestionTimer({
   const urgent = !expired && remainingSeconds <= 10;
 
   return (
-    <div className="mb-4 quiz-card-muted px-4 py-3">
+    <div>
       <div className="flex items-center justify-end">
         <span
           className={`text-sm font-medium ${

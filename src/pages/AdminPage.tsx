@@ -426,12 +426,14 @@ export function AdminPage() {
                   </p>
                 </div>
                 {quizState.isSessionActive && quizState.isTeacherLed ? (
-                  <QuestionTimer
-                    timeLimitSeconds={currentQuestion.timeLimitSeconds}
-                    remainingSeconds={adminTimer.remainingSeconds}
-                    expired={adminTimer.expired}
-                    active={adminTimer.active}
-                  />
+                  <div className="mb-4">
+                    <QuestionTimer
+                      timeLimitSeconds={currentQuestion.timeLimitSeconds}
+                      remainingSeconds={adminTimer.remainingSeconds}
+                      expired={adminTimer.expired}
+                      active={adminTimer.active}
+                    />
+                  </div>
                 ) : null}
                 <QuestionCard
                   embedded
