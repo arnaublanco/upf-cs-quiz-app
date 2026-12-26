@@ -1,7 +1,24 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Field, FieldLabel } from '@ui-sdk/react/field';
 import { normalizeParticipantName } from '../lib/participants';
 import { useQuizLocale } from '../hooks/useQuizLocale';
 import { GlassButton } from './liquid-glass';
+import { GlassInput } from './liquid-glass/glass-input';
+
+const UserIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4.5 20.5c.6-4 3.6-6 7.5-6s6.9 2 7.5 6" />
+  </svg>
+);
 
 interface StudentNameFormProps {
   onSubmit: (name: string) => void;
@@ -48,29 +65,35 @@ export function StudentNameForm({
         {isEdit ? t('student.editNameDescription') : t('student.enterNameDescription')}
       </p>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium quiz-text-body">{t('student.nameLabel')}</span>
-          <input
-            type="text"
+        <Field name="name">
+          <FieldLabel className="mb-2 block px-4 text-sm font-medium quiz-text-body">
+            {t('student.nameLabel')}
+          </FieldLabel>
+          <GlassInput
+            size="lg"
             value={name}
-            onChange={(event) => {
-              setName(event.target.value);
+            onValueChange={(next) => {
+              setName(next);
               setError(null);
             }}
             maxLength={50}
             autoComplete="name"
-            className="quiz-input w-full px-4 py-3"
             placeholder={t('student.namePlaceholder')}
+            clearable={false}
+            start={<UserIcon />}
+            material="clear"
+            optics={{ shadow: 0 }}
+            className="w-full shadow-none"
           />
-        </label>
+        </Field>
         {error ? <p className="text-sm text-rose-400">{error}</p> : null}
         <div className={onCancel ? 'flex items-center gap-3' : undefined}>
           {onCancel ? (
             <GlassButton
               type="button"
               size="lg"
-              material="tinted"
-              className="flex-1 bg-blue-600 text-white"
+              material="clear"
+              className="flex-1"
               onClick={onCancel}
             >
               {t('common.cancel')}

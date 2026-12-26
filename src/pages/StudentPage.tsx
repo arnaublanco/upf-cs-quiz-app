@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onValue, ref, type DataSnapshot } from 'firebase/database';
 import { Layout } from '../components/Layout';
-import { GlassButton } from '../components/liquid-glass';
+import { GlassButton, GlassCard } from '../components/liquid-glass';
 import { QuestionCard } from '../components/QuestionCard';
 import { QuestionAnswer } from '../components/QuestionAnswer';
 import { QuizSummary } from '../components/QuizSummary';
@@ -439,15 +439,9 @@ export function StudentPage() {
     );
   }
 
-  if (studentId && !studentName) {
-    return (
-      <Layout {...layoutProps}>
-        <StudentNameForm onSubmit={handleNameSubmit} />
-      </Layout>
-    );
-  }
+  const needsName = Boolean(studentId) && !studentName;
 
-  if (!quizState.isSessionActive && !showSummary) {
+  if (needsName || (!quizState.isSessionActive && !showSummary)) {
     return (
       <Layout {...layoutProps} hideHeader>
         <div className="relative flex min-h-dvh w-full items-center justify-center px-4">
@@ -457,14 +451,16 @@ export function StudentPage() {
           </div>
           <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6">
             <InstitutionLogo className="absolute bottom-full left-1/2 mb-6 h-20 w-auto max-w-[min(100%,20rem)] -translate-x-1/2 object-contain" />
-            {isEditingName ? (
-              <StudentNameForm
-                embedded
-                mode="edit"
-                initialName={studentName ?? ''}
-                onSubmit={handleNameSubmit}
-                onCancel={() => setIsEditingName(false)}
-              />
+            {needsName || isEditingName ? (
+              <GlassCard live className="w-full max-w-md p-6">
+                <StudentNameForm
+                  embedded
+                  mode={needsName ? 'join' : 'edit'}
+                  initialName={studentName ?? ''}
+                  onSubmit={handleNameSubmit}
+                  onCancel={needsName ? undefined : () => setIsEditingName(false)}
+                />
+              </GlassCard>
             ) : (
               <QuizSessionCard
                 title={classHeader.title}
@@ -504,11 +500,16 @@ export function StudentPage() {
 
   if (showSummary && studentId) {
     return (
-      <Layout {...layoutProps}>
+      <Layout {...layoutProps} hideHeader>
+        <div className="fixed top-4 right-4 z-50">
+          <ThemeToggle />
+        </div>
         <QuizSummary
           questions={questions}
           sessionResponses={sessionResponses}
           studentId={studentId}
+          classTitle={classHeader.title}
+          classSubtitle={classHeader.subtitle}
         />
       </Layout>
     );
@@ -516,10 +517,21 @@ export function StudentPage() {
 
   if (hasFinishedQuiz && quizState.isSessionActive && !quizState.isTeacherLed) {
     return (
-      <Layout {...layoutProps}>
-        <div className="quiz-card p-8 text-center">
-          <p className="text-lg font-medium quiz-text-body">{t('student.finishedTitle')}</p>
-          <p className="mt-2 text-sm quiz-text-muted">{t('student.finishedDescription')}</p>
+      <Layout {...layoutProps} hideHeader>
+        <div className="relative flex min-h-dvh w-full items-center justify-center px-4">
+          <QuizAnimatedBackground />
+          <div className="fixed top-4 right-4 z-50">
+            <ThemeToggle />
+          </div>
+          <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6">
+            <InstitutionLogo className="absolute bottom-full left-1/2 mb-6 h-20 w-auto max-w-[min(100%,20rem)] -translate-x-1/2 object-contain" />
+            <GlassCard live className="w-full max-w-md p-6 text-center">
+              <h3 className="text-lg font-semibold quiz-heading">{t('student.finishedTitle')}</h3>
+              <p className="mt-2 text-sm quiz-text-muted dark:text-neutral-300!">
+                {t('student.finishedDescription')}
+              </p>
+            </GlassCard>
+          </div>
         </div>
       </Layout>
     );
