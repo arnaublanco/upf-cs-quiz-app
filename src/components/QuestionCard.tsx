@@ -96,7 +96,7 @@ export function QuestionCard({
       {timer ? (
         <div className="px-6 pt-4">{timer}</div>
       ) : null}
-      <div className="p-6">
+      <div className="px-6 pt-6 pb-12">
       {classTitle ? (
         <div className="mb-4">
           <p className="text-xl font-semibold quiz-heading">{classTitle}</p>
