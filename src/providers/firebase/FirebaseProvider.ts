@@ -120,6 +120,8 @@ export class FirebaseProvider implements QuizProvider {
     },
 
     getCurrentUser: async (): Promise<User | null> => {
+      // Wait for a saved login to be restored before saying nobody is signed in
+      await auth.authStateReady();
       return mapFirebaseUserToUser(auth.currentUser);
     },
 
