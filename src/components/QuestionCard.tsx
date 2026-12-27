@@ -93,14 +93,18 @@ export function QuestionCard({
     </div>
   ) : (
     <article className="quiz-card overflow-hidden">
-      {timer ? (
-        <div className="px-6 pt-4">{timer}</div>
-      ) : null}
       <div className="px-6 pt-6 pb-12">
-      {classTitle ? (
-        <div className="mb-4">
-          <p className="text-xl font-semibold quiz-heading">{classTitle}</p>
-          {classSubtitle ? <p className="mt-0.5 text-base quiz-text-muted">{classSubtitle}</p> : null}
+      {classTitle || timer ? (
+        <div className="mb-4 flex items-start justify-between gap-4">
+          {classTitle ? (
+            <div>
+              <p className="text-2xl font-semibold quiz-heading">{classTitle}</p>
+              {classSubtitle ? <p className="mt-0.5 text-base quiz-text-muted">{classSubtitle}</p> : null}
+            </div>
+          ) : (
+            <div />
+          )}
+          {timer}
         </div>
       ) : null}
       <div className="mb-4 flex flex-wrap items-center gap-2">

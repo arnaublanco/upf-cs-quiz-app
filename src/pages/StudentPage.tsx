@@ -512,6 +512,7 @@ export function StudentPage() {
               remainingSeconds={timer.remainingSeconds}
               expired={timer.expired}
               active={timer.active}
+              progress={timer.progress}
             />
           ) : null
         }
