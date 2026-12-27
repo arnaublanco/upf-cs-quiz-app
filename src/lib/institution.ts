@@ -5,8 +5,6 @@ interface InstitutionFile {
   shortName?: string;
   /** Path under the deployed site, or an absolute URL. Example: "brand/logo.png". */
   logo?: string;
-  /** Optional second file, used when the theme is dark. */
-  logoOnDark?: string;
 }
 
 function assetUrl(path: string | undefined): string | undefined {
@@ -26,7 +24,6 @@ export const institution = {
   name: raw.name,
   shortName: raw.shortName,
   logo: assetUrl(raw.logo),
-  logoOnDark: assetUrl(raw.logoOnDark),
 };
 
 export function institutionTitle(): string {
