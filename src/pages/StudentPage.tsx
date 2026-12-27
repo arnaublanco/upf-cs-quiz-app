@@ -61,6 +61,19 @@ function saveProgress(studentId: string, progress: SavedProgress) {
   }
 }
 
+function WaitingDots() {
+  const [dotCount, setDotCount] = useState(1);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setDotCount((prev) => (prev % 3) + 1);
+    }, 500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return <span className="inline-block w-[1.2em] text-left">{'.'.repeat(dotCount)}</span>;
+}
+
 export function StudentPage() {
   const { studentId, loading: authLoading, error: authError } = useAuth();
   const { quizState } = useQuizState();
@@ -115,11 +128,11 @@ export function StudentPage() {
     ? quizState.currentQuestionStartedAt
     : localQuestionStartedAt;
 
-  // The countdown disappears once the last question is answered.
+  // The countdown disappears once answered in teacher-led mode, or on the last question.
   const timer = useQuestionTimer(
     currentQuestion?.timeLimitSeconds ?? 0,
     timerStartedAt,
-    quizState.isSessionActive && !(isLastQuestion && hasAnswered),
+    quizState.isSessionActive && !(hasAnswered && (quizState.isTeacherLed || isLastQuestion)),
   );
 
   const inputLocked =
@@ -370,39 +383,46 @@ export function StudentPage() {
 
   return (
     <Layout>
-      <QuestionCard
-        question={currentQuestion}
-        questionNumber={clampedIndex + 1}
-        totalQuestions={questions.length}
-        classTitle={classHeader.title}
-        classSubtitle={classHeader.subtitle}
-        timer={
-          timer.active ? (
-            <QuestionTimer
-              remainingSeconds={timer.remainingSeconds}
-              expired={timer.expired}
-              progress={timer.progress}
-            />
-          ) : null
-        }
-      >
-        <QuestionAnswer
-          key={currentQuestion.id}
+      <div className="flex min-h-[calc(100dvh-7rem)] flex-col justify-center">
+        <QuestionCard
           question={currentQuestion}
-          response={response}
-          textDraft={textDraft}
-          onSelectChoice={submitAnswer}
-          onTextDraftChange={setTextDraft}
-          onSubmitText={submitAnswer}
-          disabled={inputLocked}
-          showFeedback={showFeedback}
-          submitting={submitting}
-        />
-      </QuestionCard>
+          questionNumber={clampedIndex + 1}
+          totalQuestions={questions.length}
+          classTitle={classHeader.title}
+          classSubtitle={classHeader.subtitle}
+          timer={
+            timer.active ? (
+              <QuestionTimer
+                remainingSeconds={timer.remainingSeconds}
+                expired={timer.expired}
+                progress={timer.progress}
+              />
+            ) : quizState.isTeacherLed && hasAnswered ? (
+              <p className="text-right text-sm quiz-text-muted">
+                {t('student.waitingForStudents')}
+                <WaitingDots />
+              </p>
+            ) : null
+          }
+        >
+          <QuestionAnswer
+            key={currentQuestion.id}
+            question={currentQuestion}
+            response={response}
+            textDraft={textDraft}
+            onSelectChoice={submitAnswer}
+            onTextDraftChange={setTextDraft}
+            onSubmitText={submitAnswer}
+            disabled={inputLocked}
+            showFeedback={showFeedback}
+            submitting={submitting}
+          />
+        </QuestionCard>
 
-      {submitError ? (
-        <p className="mt-4 text-sm text-rose-400">{submitError}</p>
-      ) : null}
+        {submitError ? (
+          <p className="mt-4 text-sm text-rose-400">{submitError}</p>
+        ) : null}
+      </div>
     </Layout>
   );
 }

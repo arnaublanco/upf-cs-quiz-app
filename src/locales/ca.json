@@ -100,7 +100,8 @@
     "finishedTitle": "Has acabat!",
     "finishedDescription": "Mantén aquesta pàgina oberta, els resultats apareixeran quan el professor finalitzi el qüestionari.",
     "participants": "Participants",
-    "waitingForInstructor": "Esperant el professor"
+    "waitingForInstructor": "Esperant el professor",
+    "waitingForStudents": "Esperant la resta d'estudiants"
   },
   "responses": {
     "liveResponses": "Respostes en directe",

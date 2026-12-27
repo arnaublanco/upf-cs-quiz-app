@@ -100,7 +100,8 @@
     "finishedTitle": "All done!",
     "finishedDescription": "Keep this page open, your results will appear when your instructor ends the quiz.",
     "participants": "Participants",
-    "waitingForInstructor": "Waiting for instructor"
+    "waitingForInstructor": "Waiting for instructor",
+    "waitingForStudents": "Waiting for the rest of students"
   },
   "responses": {
     "liveResponses": "Live responses",
