@@ -231,7 +231,7 @@ type Page = {
 const newPage = (): Page => ({ canvas: document.createElement('canvas'), ctx: null, key: '', at: 0, stale: true, fill: '', size: '', left: 0, top: 0, sx: 0, sy: 0, pinned: [], rigid: false, scrolled: false, timer: 0 })
 
 /** The shared physics and shape of one popup: the anchor's canvas and the surface's both draw it. */
-function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: GlassPopupFrom) {
+function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: GlassPopupFrom, shadow = true) {
   /** Its own tempo (the `tempo` prop), if it has one; else the page's (see GlassTempo in engine.ts). */
   let tempo: GlassTempo | undefined
   const quick = () => tempoOf(tempo) === 'quick'
@@ -879,7 +879,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       blob: s.blob,
       bevel: DESIGN_HEIGHT * 0.42,
       // The engine scales the shadow with `strength`, so both leave together as the card arrives.
-      shadow: 0.12 * lerp(0.55, 1, s.t),
+      shadow: shadow ? 0.12 * lerp(0.55, 1, s.t) : 0,
       shadowSoftness: 34 * lerp(0.6, 1, s.t),
       shadowOffset: 22 * lerp(0.5, 1, s.t),
       strength: 1 - card,
@@ -1757,8 +1757,8 @@ export function GlassPopupText({ children, delay = 0, className }: { children: s
 export const spellLabel = (children: ReactNode) => Children.map(children, (child) => (typeof child === 'string' && child.trim() ? <GlassPopupText>{child}</GlassPopupText> : child))
 
 /** One gooey popup: hand the result to its GlassPopupAnchor and GlassPopupSurface. `matchWidth` keeps the surface as wide as the anchor; `opening` picks the motion (see GlassPopupOpening) and `from` the way a morphing surface comes in (see GlassPopupFrom). */
-export function useGlassPopup({ matchWidth = false, opening = 'stretch', from = 'top', tempo }: { matchWidth?: boolean; opening?: GlassPopupOpening; from?: GlassPopupFrom; tempo?: GlassTempo } = {}): GlassPopup {
-  const popup = useMemo(() => createMorph(matchWidth, opening, from), [matchWidth, opening, from])
+export function useGlassPopup({ matchWidth = false, opening = 'stretch', from = 'top', tempo, shadow = true }: { matchWidth?: boolean; opening?: GlassPopupOpening; from?: GlassPopupFrom; tempo?: GlassTempo; shadow?: boolean } = {}): GlassPopup {
+  const popup = useMemo(() => createMorph(matchWidth, opening, from, shadow), [matchWidth, opening, from, shadow])
   // (Read on every frame: a change takes effect at once, with nothing made again.)
   popup.setTempo(tempo)
   return popup

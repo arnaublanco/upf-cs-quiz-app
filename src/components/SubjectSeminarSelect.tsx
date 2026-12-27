@@ -26,6 +26,7 @@ export function SubjectSeminarSelect({
       <div className="grid gap-3 lg:grid-cols-2">
         <GlassSelect
           className="w-full! max-w-none"
+          shadow={false}
           label={t('common.subject')}
           value={subjectId}
           disabled={disabled}
@@ -36,6 +37,7 @@ export function SubjectSeminarSelect({
         />
         <GlassSelect
           className="w-full! max-w-none"
+          shadow={false}
           label={t('common.seminar')}
           value={seminarId}
           disabled={disabled}
