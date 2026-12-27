@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onValue, ref, type DataSnapshot } from 'firebase/database';
 import { Layout } from '../components/Layout';
-import { GlassButton, GlassCard } from '../components/liquid-glass';
+import { GlassCard } from '../components/liquid-glass';
 import { QuestionCard } from '../components/QuestionCard';
 import { QuestionAnswer } from '../components/QuestionAnswer';
 import { QuizSummary } from '../components/QuizSummary';
@@ -23,7 +23,7 @@ import { participantNameStorageKey } from '../lib/participants';
 import { getClassHeader } from '../lib/subjects';
 import { database } from '../lib/firebase';
 import { responsePath } from '../lib/quizState';
-import { isTextQuestion, isMultipleChoiceQuestion, type AnswerIndex, type StudentResponse } from '../types/quiz';
+import { type AnswerIndex, type StudentResponse } from '../types/quiz';
 
 export function StudentPage() {
   const { studentId, loading: authLoading, error: authError } = useAuth();
@@ -47,7 +47,7 @@ export function StudentPage() {
   const [joinError, setJoinError] = useState<string | null>(null);
   const [localQuestionStartedAt, setLocalQuestionStartedAt] = useState(() => Date.now());
   const [hasFinishedQuiz, setHasFinishedQuiz] = useState(false);
-  const [mcDraft, setMcDraft] = useState<AnswerIndex | null>(null);
+  const advanceTimeoutRef = useRef<number | null>(null);
   const sessionWasActiveRef = useRef(false);
   const timerWasExpiredRef = useRef(false);
   const isParticipantJoinedRef = useRef(false);
@@ -85,24 +85,18 @@ export function StudentPage() {
   const clampedIndex =
     questions.length === 0 ? 0 : Math.min(Math.max(activeIndex, 0), questions.length - 1);
   const currentQuestion = questions[clampedIndex];
-  const isText = currentQuestion ? isTextQuestion(currentQuestion) : false;
   const isLastQuestion = questions.length > 0 && clampedIndex === questions.length - 1;
 
   const hasAnswered = response !== null;
   const showFeedback = quizState.showResults && hasAnswered;
-  const deferSubmit = !quizState.isTeacherLed;
-  const hasPendingAnswer =
-    hasAnswered ||
-    (currentQuestion && isMultipleChoiceQuestion(currentQuestion) && mcDraft !== null) ||
-    (isText && textDraft.trim().length > 0);
-  const canAdvance = deferSubmit ? !submitting : hasPendingAnswer && !submitting;
 
   useEffect(() => {
-    if (!deferSubmit) {
-      return;
-    }
-    setMcDraft(typeof response === 'number' ? response : null);
-  }, [clampedIndex, response, deferSubmit]);
+    return () => {
+      if (advanceTimeoutRef.current !== null) {
+        window.clearTimeout(advanceTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!quizState.isTeacherLed && quizState.isSessionActive) {
@@ -356,69 +350,44 @@ export function StudentPage() {
     ],
   );
 
-  const handleSelectChoice = useCallback(
-    (answer: AnswerIndex) => {
-      if (deferSubmit) {
-        setMcDraft(answer);
+  const scheduleAdvance = useCallback(() => {
+    if (quizState.isTeacherLed) {
+      return;
+    }
+    if (advanceTimeoutRef.current !== null) {
+      window.clearTimeout(advanceTimeoutRef.current);
+    }
+    advanceTimeoutRef.current = window.setTimeout(() => {
+      advanceTimeoutRef.current = null;
+      if (isLastQuestion) {
+        setHasFinishedQuiz(true);
         return;
       }
-      void submitAnswer(answer);
+      setLocalIndex((index) => Math.min(questions.length - 1, index + 1));
+    }, 2000);
+  }, [quizState.isTeacherLed, isLastQuestion, questions.length]);
+
+  const handleSelectChoice = useCallback(
+    (answer: AnswerIndex) => {
+      void submitAnswer(answer).then((submitted) => {
+        if (submitted) {
+          scheduleAdvance();
+        }
+      });
     },
-    [deferSubmit, submitAnswer],
+    [submitAnswer, scheduleAdvance],
   );
 
   const handleSubmitText = useCallback(
     (answer: string) => {
-      void submitAnswer(answer);
-    },
-    [submitAnswer],
-  );
-
-  const handleAdvanceQuestion = useCallback(async () => {
-    if (!currentQuestion || submitting) {
-      return;
-    }
-
-    if (!deferSubmit && !hasPendingAnswer) {
-      return;
-    }
-
-    if (!hasAnswered) {
-      let answer: StudentResponse | null = null;
-      if (isMultipleChoiceQuestion(currentQuestion)) {
-        answer = mcDraft;
-      } else if (isText) {
-        const trimmed = textDraft.trim();
-        answer = trimmed.length > 0 ? trimmed : null;
-      }
-
-      if (answer !== null) {
-        const submitted = await submitAnswer(answer);
-        if (!submitted) {
-          return;
+      void submitAnswer(answer).then((submitted) => {
+        if (submitted) {
+          scheduleAdvance();
         }
-      }
-    }
-
-    if (isLastQuestion) {
-      setHasFinishedQuiz(true);
-      return;
-    }
-
-    setLocalIndex((index) => Math.min(questions.length - 1, index + 1));
-  }, [
-    currentQuestion,
-    submitting,
-    deferSubmit,
-    hasPendingAnswer,
-    hasAnswered,
-    mcDraft,
-    isText,
-    textDraft,
-    submitAnswer,
-    isLastQuestion,
-    questions.length,
-  ]);
+      });
+    },
+    [submitAnswer, scheduleAdvance],
+  );
 
   if (authLoading) {
     return (
@@ -548,11 +517,10 @@ export function StudentPage() {
         }
       >
       <QuestionAnswer
+        key={currentQuestion.id}
         question={currentQuestion}
         response={response}
         textDraft={textDraft}
-        selectedChoice={deferSubmit ? mcDraft : null}
-        deferSubmit={deferSubmit}
         onSelectChoice={handleSelectChoice}
         onTextDraftChange={setTextDraft}
         onSubmitText={handleSubmitText}
@@ -564,25 +532,6 @@ export function StudentPage() {
 
       {submitError ? (
         <p className="mt-4 text-sm text-rose-400">{submitError}</p>
-      ) : null}
-
-      {!quizState.isTeacherLed && !hasFinishedQuiz ? (
-        <div className="mt-8 flex items-center justify-end gap-4">
-          <span className="text-sm quiz-text-muted">
-            {localIndex + 1} / {questions.length}
-          </span>
-          <GlassButton
-            size="lg"
-            material="tinted"
-            className="bg-blue-600 text-white"
-            onClick={() => {
-              void handleAdvanceQuestion();
-            }}
-            disabled={!canAdvance}
-          >
-            {isLastQuestion ? t('common.finish') : t('common.next')}
-          </GlassButton>
-        </div>
       ) : null}
     </Layout>
   );
