@@ -75,6 +75,8 @@
     "startQuiz": "Iniciar qüestionari",
     "startQuizConfirm": "Iniciar un qüestionari nou? Esborrarà totes les respostes i participants d'aquesta classe.",
     "questionPreview": "Previsualització de la pregunta",
+    "revealAnswer": "Ensenyar resposta",
+    "hideAnswer": "Amagar resposta",
     "noQuestionsTitle": "No hi ha preguntes per a aquesta classe",
     "noQuestionsDescription": "Afegeix preguntes en aquest camí i torna a compilar l'aplicació:",
     "actionFailed": "L'acció ha fallat",

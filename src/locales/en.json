@@ -75,6 +75,8 @@
     "startQuiz": "Start quiz",
     "startQuizConfirm": "Start a fresh quiz? All responses and participants for this class will be cleared.",
     "questionPreview": "Question preview",
+    "revealAnswer": "Reveal answer",
+    "hideAnswer": "Hide answer",
     "noQuestionsTitle": "No questions for this class",
     "noQuestionsDescription": "Add questions at this path and rebuild the app:",
     "actionFailed": "Action failed",
