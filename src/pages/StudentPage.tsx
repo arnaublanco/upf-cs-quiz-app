@@ -9,7 +9,6 @@ import { StudentNameForm } from '../components/StudentNameForm';
 import { InstitutionLogo } from '../components/InstitutionLogo';
 import { QuizSessionCard } from '../components/QuizSessionCard';
 import { QuizAnimatedBackground } from '../components/QuizAnimatedBackground';
-import { ThemeToggle } from '../components/ThemeToggle';
 import { QuestionTimer } from '../components/QuestionTimer';
 import { useAuth } from '../hooks/useAuth';
 import { useQuizState } from '../hooks/useQuizState';
@@ -446,9 +445,6 @@ export function StudentPage() {
       <Layout {...layoutProps} hideHeader>
         <div className="relative flex min-h-dvh w-full items-center justify-center px-4">
           <QuizAnimatedBackground />
-          <div className="fixed top-4 right-4 z-50">
-            <ThemeToggle />
-          </div>
           <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6">
             <InstitutionLogo className="absolute bottom-full left-1/2 mb-6 h-20 w-auto max-w-[min(100%,20rem)] -translate-x-1/2 object-contain" />
             {needsName || isEditingName ? (
@@ -501,9 +497,6 @@ export function StudentPage() {
   if (showSummary && studentId) {
     return (
       <Layout {...layoutProps} hideHeader>
-        <div className="fixed top-4 right-4 z-50">
-          <ThemeToggle />
-        </div>
         <QuizSummary
           questions={questions}
           sessionResponses={sessionResponses}
@@ -520,14 +513,11 @@ export function StudentPage() {
       <Layout {...layoutProps} hideHeader>
         <div className="relative flex min-h-dvh w-full items-center justify-center px-4">
           <QuizAnimatedBackground />
-          <div className="fixed top-4 right-4 z-50">
-            <ThemeToggle />
-          </div>
           <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6">
             <InstitutionLogo className="absolute bottom-full left-1/2 mb-6 h-20 w-auto max-w-[min(100%,20rem)] -translate-x-1/2 object-contain" />
             <GlassCard live className="w-full max-w-md p-6 text-center">
               <h3 className="text-lg font-semibold quiz-heading">{t('student.finishedTitle')}</h3>
-              <p className="mt-2 text-sm quiz-text-muted dark:text-neutral-300!">
+              <p className="mt-2 text-sm quiz-text-muted">
                 {t('student.finishedDescription')}
               </p>
             </GlassCard>

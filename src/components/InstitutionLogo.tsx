@@ -1,4 +1,3 @@
-import { useTheme } from '../context/ThemeContext';
 import { institution } from '../lib/institution';
 
 interface InstitutionLogoProps {
@@ -6,8 +5,7 @@ interface InstitutionLogoProps {
 }
 
 export function InstitutionLogo({ className = '' }: InstitutionLogoProps) {
-  const { theme } = useTheme();
-  const src = theme === 'dark' && institution.logoOnDark ? institution.logoOnDark : institution.logo;
+  const src = institution.logo;
 
   if (!src) {
     return (

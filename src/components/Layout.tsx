@@ -3,7 +3,6 @@ import { useLocation } from 'react-router-dom';
 import { useQuizLocale } from '../hooks/useQuizLocale';
 import { ConnectionStatus } from './ConnectionStatus';
 import { InstitutionLogo } from './InstitutionLogo';
-import { ThemeToggle } from './ThemeToggle';
 import { GlassButton, GlassButtonGroup, GlassButtonGroupItem } from './liquid-glass';
 
 interface LayoutProps {
@@ -37,7 +36,6 @@ export function Layout({
         <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center gap-3 px-4 pt-4 sm:px-6">
           <InstitutionLogo className="pointer-events-auto h-8 w-auto max-w-[8rem] shrink-0 object-contain" />
           <div className="pointer-events-auto ml-auto flex items-center gap-2">
-            <ThemeToggle />
             {onAdminExit ? (
               <GlassButtonGroup aria-label={t('common.exit')}>
                 <GlassButtonGroupItem
@@ -67,7 +65,6 @@ export function Layout({
             </div>
             <div className="ml-auto flex items-center gap-3">
               {!isAdmin ? <ConnectionStatus connected={connected} /> : null}
-              <ThemeToggle />
               {isAdmin && onAdminExit ? (
                 <GlassButton
                   size="md"

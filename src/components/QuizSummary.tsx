@@ -14,8 +14,8 @@ import { GlassCard } from './liquid-glass';
 import { QuestionCard } from './QuestionCard';
 import { QuizAnimatedBackground } from './QuizAnimatedBackground';
 
-const muted = 'quiz-text-muted dark:text-neutral-300!';
-const scoreBox = 'rounded-2xl border border-neutral-950/15 px-4 py-3 dark:border-white/20';
+const muted = 'quiz-text-muted';
+const scoreBox = 'rounded-2xl border border-neutral-950/15 px-4 py-3';
 
 interface QuizSummaryProps {
   questions: Question[];
@@ -130,27 +130,27 @@ export function QuizSummary({
                   {t('common.question')} {index + 1}
                 </p>
                 {question.type ? (
-                  <span className="rounded-full border border-slate-300 px-2 py-0.5 text-xs quiz-text-muted dark:border-neutral-600">
+                  <span className="rounded-full border border-slate-300 px-2 py-0.5 text-xs quiz-text-muted">
                     {questionTypeLabels[question.type]}
                   </span>
                 ) : null}
               </div>
               {isCorrect === null ? (
-                <span className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium quiz-text-muted dark:border-neutral-600">
+                <span className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium quiz-text-muted">
                   {t('common.notAnswered')}
                 </span>
               ) : isCorrect ? (
-                <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700">
                   {t('common.correct')}
                 </span>
               ) : (
-                <span className="rounded-full border border-rose-500/40 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                <span className="rounded-full border border-rose-500/40 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-700">
                   {t('common.incorrect')}
                 </span>
               )}
             </div>
 
-            <div className="mt-4 border-t border-slate-200 pt-4 dark:border-neutral-700">
+            <div className="mt-4 border-t border-slate-200 pt-4">
               <QuestionCard
                 embedded
                 markdown={question.question}
@@ -160,15 +160,15 @@ export function QuizSummary({
               />
             </div>
 
-            <dl className="mt-4 space-y-3 border-t border-slate-200 pt-4 text-sm dark:border-neutral-700">
+            <dl className="mt-4 space-y-3 border-t border-slate-200 pt-4 text-sm">
               <div>
                 <dt className="font-medium quiz-text-muted">{t('summary.yourAnswer')}</dt>
                 <dd
                   className={`mt-1 font-mono ${
                     isCorrect === true
-                      ? 'text-emerald-700 dark:text-emerald-300'
+                      ? 'text-emerald-700'
                       : isCorrect === false
-                        ? 'text-rose-700 dark:text-rose-300'
+                        ? 'text-rose-700'
                         : 'quiz-text-body'
                   }`}
                 >
@@ -195,7 +195,7 @@ export function QuizSummary({
                       })}
                     </span>
                   </div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-neutral-800">
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
                     <div
                       className="h-full rounded-full bg-cyan-500 transition-all duration-500"
                       style={{ width: `${classStats.percent}%` }}

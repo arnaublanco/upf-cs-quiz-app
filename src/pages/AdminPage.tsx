@@ -13,7 +13,6 @@ import {
 import { GlassToaster, toast } from '../components/liquid-glass/glass-toast';
 import { Switch } from '../components/liquid-glass/controls/Switch';
 import { QuizAnimatedBackground } from '../components/QuizAnimatedBackground';
-import { ThemeToggle } from '../components/ThemeToggle';
 import { QuestionCard } from '../components/QuestionCard';
 import { QuestionPreviewAnswers } from '../components/QuestionPreviewAnswers';
 import { ResponseInsights } from '../components/ResponseInsights';
@@ -75,7 +74,7 @@ function NoQuestionsMessage({
   const path = `src/data/questions/${subjectId}/${seminarId}.json`;
 
   return (
-    <div className="rounded-[28px] border border-neutral-950/15 p-6 dark:border-white/20">
+    <div className="rounded-[28px] border border-neutral-950/15 p-6">
       <p className="font-medium quiz-text-body">{t('admin.noQuestionsTitle')}</p>
       <p className="mt-2 text-sm quiz-text-muted">
         {t('admin.noQuestionsDescription')}{' '}
@@ -96,9 +95,6 @@ function AdminStage({
     <Layout connected={connected} title="" hideHeader>
       <div className="relative flex min-h-dvh w-full items-center justify-center px-4">
         <QuizAnimatedBackground />
-        <div className="fixed top-4 right-4 z-50">
-          <ThemeToggle />
-        </div>
         <div className="relative z-10 w-full max-w-md">
           <InstitutionLogo className="absolute bottom-full left-1/2 mb-6 h-20 w-auto max-w-[min(100%,20rem)] -translate-x-1/2 object-contain" />
           {children}
@@ -379,7 +375,7 @@ export function AdminPage() {
         />
       ) : null}
       {showClass ? (
-        <div className="relative mb-6 w-full rounded-[28px] border border-neutral-950/15 p-6 dark:border-white/20">
+        <div className="relative mb-6 w-full rounded-[28px] border border-neutral-950/15 p-6">
             <p className="text-sm font-medium">{classSummary}</p>
             <div className="mt-4 space-y-4">
                 <LanguageSelect
@@ -413,7 +409,7 @@ export function AdminPage() {
         {showQuestion ? (
           <div className="space-y-6">
             {currentQuestion ? (
-              <div className="rounded-[28px] border border-neutral-950/15 p-4 dark:border-white/20">
+              <div className="rounded-[28px] border border-neutral-950/15 p-4">
                 <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-medium quiz-text-muted">{t('admin.questionPreview')}</p>
                   <p className="text-sm quiz-text-muted">
@@ -483,7 +479,7 @@ export function AdminPage() {
         ) : null}
 
         {showSession ? (
-            <div className="rounded-[28px] border border-neutral-950/15 p-6 dark:border-white/20">
+            <div className="rounded-[28px] border border-neutral-950/15 p-6">
                 <h2 className="text-lg font-semibold quiz-heading">{t('admin.session')}</h2>
                 <div className="mt-4 space-y-4">
                   <div className="[&>div]:flex [&>div]:w-full [&>div]:items-start [&>div]:justify-between [&>div]:gap-4 [&_label]:min-w-0 [&_label]:flex-1">
@@ -510,10 +506,10 @@ export function AdminPage() {
                       }}
                     />
                   </div>
-                  <div className="rounded-[28px] border border-neutral-950/15 px-4 py-4 dark:border-white/20">
+                  <div className="rounded-[28px] border border-neutral-950/15 px-4 py-4">
                     {quizState.isSessionActive ? (
                       <div>
-                        <p className="font-medium text-emerald-600 dark:text-emerald-400">
+                        <p className="font-medium text-emerald-600">
                           {t('admin.quizInProgress')}
                         </p>
                         <p className="text-sm quiz-text-muted">{t('admin.quizInProgressDescription')}</p>

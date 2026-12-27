@@ -57,7 +57,7 @@ function TextResponseSummary({
   const normalizedCorrect = normalizeTextAnswer(correctAnswer);
 
   return (
-    <section className="rounded-[28px] border border-neutral-950/15 p-6 dark:border-white/20">
+    <section className="rounded-[28px] border border-neutral-950/15 p-6">
       <div className="mb-4">
         <h2 className="text-lg font-semibold quiz-heading">{t('responses.liveResponses')}</h2>
         <p className="text-sm quiz-text-muted">
@@ -74,7 +74,7 @@ function TextResponseSummary({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[20rem] text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-neutral-700">
+              <tr className="border-b border-slate-200">
                 <th className="pb-2 pr-4 font-medium quiz-text-body">{t('common.answer')}</th>
                 <th className="pb-2 pr-4 font-medium quiz-text-body">{t('common.count')}</th>
                 <th className="pb-2 font-medium quiz-text-body">{t('common.percent')}</th>
@@ -89,14 +89,14 @@ function TextResponseSummary({
                 return (
                   <tr
                     key={row.answer}
-                    className={`border-b border-slate-100 dark:border-neutral-800 ${
+                    className={`border-b border-slate-100 ${
                       isCorrect ? 'bg-emerald-500/10' : ''
                     }`}
                   >
                     <td
                       className={`py-2.5 pr-4 font-mono ${
                         isCorrect
-                          ? 'font-semibold text-emerald-600 dark:text-emerald-400'
+                          ? 'font-semibold text-emerald-600'
                           : 'quiz-text-body'
                       }`}
                     >

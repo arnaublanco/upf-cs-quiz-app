@@ -28,9 +28,9 @@ export function AnswerOptions({
         const isWrong = showFeedback && isSelected && correctAnswer !== answerIndex;
 
         const trackBg = isCorrect
-          ? 'bg-blue-500/20! dark:bg-blue-500/25!'
+          ? 'bg-blue-500/20!'
           : isWrong
-            ? 'bg-rose-500/20! dark:bg-rose-500/25!'
+            ? 'bg-rose-500/20!'
             : '';
 
         return (
@@ -41,7 +41,7 @@ export function AnswerOptions({
               fill={false}
               disabled={disabled && !isSelected}
               icon={<span className="text-base font-semibold">{letter}</span>}
-              fillClassName="bg-[#007AFF] text-white dark:bg-white dark:text-neutral-900"
+              fillClassName="bg-[#007AFF] text-white"
               successLabel={option}
               onConfirm={() => onSelect(answerIndex)}
               className={`w-full ${trackBg}`}

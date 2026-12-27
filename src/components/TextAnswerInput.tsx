@@ -78,7 +78,7 @@ export function TextAnswerInput({
               type="submit"
               size="lg"
               material="tinted"
-              className={`bg-[#007AFF] text-white dark:bg-[#0A84FF] max-sm:self-center ${hasSubmitted ? 'disabled:opacity-100!' : ''}`}
+              className={`bg-[#007AFF] text-white max-sm:self-center ${hasSubmitted ? 'disabled:opacity-100!' : ''}`}
               disabled={disabled || submitting || (hasSubmitted && !showFeedback)}
             >
               {submitting
@@ -95,8 +95,8 @@ export function TextAnswerInput({
         <div
           className={`rounded-xl border px-4 py-3 text-sm ${
             isCorrect
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-              : 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700'
+              : 'border-rose-500/40 bg-rose-500/10 text-rose-700'
           }`}
         >
           {isCorrect ? (

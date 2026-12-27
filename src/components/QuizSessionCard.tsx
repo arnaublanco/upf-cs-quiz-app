@@ -31,9 +31,9 @@ export function QuizSessionCard({
   }, [status]);
 
   const statusClass = {
-    waiting: 'quiz-text-muted dark:text-neutral-300!',
-    active: 'text-emerald-600 dark:text-emerald-400',
-    finished: 'text-blue-600 dark:text-blue-400',
+    waiting: 'quiz-text-muted',
+    active: 'text-emerald-600',
+    finished: 'text-blue-600',
   }[status];
 
   return (
@@ -41,17 +41,17 @@ export function QuizSessionCard({
       {/* Title and Seminar Info */}
       <div className="mb-4">
         <h3 className="text-lg font-semibold quiz-heading">{title}</h3>
-        <p className="mt-1 text-sm quiz-text-muted dark:text-neutral-300!">{seminar}</p>
+        <p className="mt-1 text-sm quiz-text-muted">{seminar}</p>
       </div>
 
       {/* Divider */}
-      <div className="mb-4 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent dark:via-white/45" />
+      <div className="mb-4 h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent" />
 
       {/* Info */}
       <div className="space-y-2">
         {studentName && (
           <div className="flex items-center justify-between">
-            <span className="text-sm quiz-text-muted dark:text-neutral-300!">Your name:</span>
+            <span className="text-sm quiz-text-muted">Your name:</span>
             <span className="text-sm font-medium quiz-text-body">
               {studentName}
               {onEditName && (
@@ -60,7 +60,7 @@ export function QuizSessionCard({
                   <button
                     type="button"
                     onClick={onEditName}
-                    className="cursor-pointer font-normal text-cyan-600 underline-offset-2 hover:underline dark:text-cyan-400"
+                    className="cursor-pointer font-normal text-cyan-600 underline-offset-2 hover:underline"
                   >
                     Change name
                   </button>
@@ -72,7 +72,7 @@ export function QuizSessionCard({
         )}
 
         <div className="flex items-center justify-between">
-          <span className="text-sm quiz-text-muted dark:text-neutral-300!">Participants:</span>
+          <span className="text-sm quiz-text-muted">Participants:</span>
           <span className="text-sm font-medium quiz-text-body">{participantCount}</span>
         </div>
       </div>
