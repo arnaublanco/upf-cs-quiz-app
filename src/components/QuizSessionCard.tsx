@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useQuizLocale } from '../hooks/useQuizLocale';
 import { GlassCard } from './liquid-glass';
 
 interface QuizSessionCardProps {
   title: string;
   seminar: string;
-  status: 'waiting' | 'active' | 'finished';
   participantCount: number;
   studentName: string | null;
   onEditName?: () => void;
@@ -13,28 +13,19 @@ interface QuizSessionCardProps {
 export function QuizSessionCard({
   title,
   seminar,
-  status,
   participantCount,
   studentName,
   onEditName,
 }: QuizSessionCardProps) {
+  const { t } = useQuizLocale();
   const [dotCount, setDotCount] = useState(1);
 
   useEffect(() => {
-    if (status !== 'waiting') {
-      return;
-    }
     const id = setInterval(() => {
       setDotCount((prev) => (prev % 3) + 1);
     }, 500);
     return () => clearInterval(id);
-  }, [status]);
-
-  const statusClass = {
-    waiting: 'quiz-text-muted',
-    active: 'text-emerald-600',
-    finished: 'text-blue-600',
-  }[status];
+  }, []);
 
   return (
     <GlassCard live className="w-full max-w-md p-6">
@@ -51,7 +42,7 @@ export function QuizSessionCard({
       <div className="space-y-2">
         {studentName && (
           <div className="flex items-center justify-between">
-            <span className="text-sm quiz-text-muted">Your name:</span>
+            <span className="text-sm quiz-text-muted">{t('student.nameLabel')}:</span>
             <span className="text-sm font-medium quiz-text-body">
               {studentName}
               {onEditName && (
@@ -62,7 +53,7 @@ export function QuizSessionCard({
                     onClick={onEditName}
                     className="cursor-pointer font-normal text-cyan-600 underline-offset-2 hover:underline"
                   >
-                    Change name
+                    {t('student.editName')}
                   </button>
                   {')'}
                 </>
@@ -72,22 +63,14 @@ export function QuizSessionCard({
         )}
 
         <div className="flex items-center justify-between">
-          <span className="text-sm quiz-text-muted">Participants:</span>
+          <span className="text-sm quiz-text-muted">{t('student.participants')}:</span>
           <span className="text-sm font-medium quiz-text-body">{participantCount}</span>
         </div>
       </div>
 
-      <p className={`mt-5 text-center text-sm ${statusClass}`}>
-        {status === 'waiting' ? (
-          <>
-            Waiting for instructor
-            <span className="inline-block w-[1.2em] text-left">{'.'.repeat(dotCount)}</span>
-          </>
-        ) : status === 'active' ? (
-          'Quiz active'
-        ) : (
-          'Quiz finished'
-        )}
+      <p className="mt-5 text-center text-sm quiz-text-muted">
+        {t('student.waitingForInstructor')}
+        <span className="inline-block w-[1.2em] text-left">{'.'.repeat(dotCount)}</span>
       </p>
     </GlassCard>
   );

@@ -1,20 +1,13 @@
 {
   "common": {
-    "live": "Live",
-    "connecting": "Connecting",
-    "connectedTitle": "Connected to Firebase",
-    "connectingTitle": "Connecting…",
     "exit": "Log out",
     "cancel": "Cancel",
     "previous": "← Previous",
     "next": "Next →",
-    "finish": "Finish",
-    "back": "← Back",
     "signingIn": "Signing in…",
     "signingInAnonymous": "Signing in anonymously…",
     "question": "Question",
     "questionOf": "Question {current} of {total}",
-    "questionSlash": "Question {current} / {total}",
     "academicYear": "Academic year",
     "subject": "Subject",
     "seminar": "Seminar",
@@ -43,7 +36,6 @@
     "placeholderOutput": "e.g. 12",
     "submitAnswer": "Submit answer",
     "submitting": "Submitting…",
-    "submitted": "Submitted",
     "correct": "Correct!",
     "notQuite": "Not quite. Expected:",
     "fillInBlankDefault": "Fill in the blank:",
@@ -59,12 +51,9 @@
     "missingAdminEmails": "No instructor emails are configured. Set VITE_ADMIN_EMAILS in .env and rebuild.",
     "signOut": "Sign out",
     "loggingIn": "Logging in…",
-    "logIn": "Log in",
     "exitConfirm": "Sign out of instructor mode?",
     "class": "Class",
-    "classDescription": "Choose the subject and seminar before starting the session. Locked while a session is active.",
     "session": "Session",
-    "sessionControls": "Session controls",
     "sections": "Sections",
     "showLess": "Show less",
     "clearNotices": "Clear",
@@ -92,15 +81,13 @@
     "autoEndFailed": "Failed to end quiz automatically"
   },
   "student": {
-    "waitingTitle": "Waiting for the instructor...",
-    "waitingDescription": "The quiz has not started yet for this class. Keep this page open, it will update when your instructor clicks Start quiz.",
     "enterNameTitle": "Join the class",
     "enterNameDescription": "Enter your name so your instructor knows you are here.",
     "nameLabel": "Your name",
     "namePlaceholder": "e.g. Anna García",
     "nameRequired": "Please enter your name.",
     "joinClass": "Join class",
-    "editName": "Edit name",
+    "editName": "Change name",
     "editNameTitle": "Change your name",
     "editNameDescription": "Update how your name appears to your instructor.",
     "saveName": "Save name",
@@ -108,9 +95,10 @@
     "noQuestionsTitle": "No questions for this class",
     "noQuestionsDescription": "Add a question file at this path:",
     "submitFailed": "Failed to submit answer",
-    "lastQuestion": "This is the last question. Keep this page open, your results will appear when your instructor ends the quiz.",
     "finishedTitle": "All done!",
-    "finishedDescription": "Keep this page open, your results will appear when your instructor ends the quiz."
+    "finishedDescription": "Keep this page open, your results will appear when your instructor ends the quiz.",
+    "participants": "Participants",
+    "waitingForInstructor": "Waiting for instructor"
   },
   "responses": {
     "liveResponses": "Live responses",
@@ -137,7 +125,6 @@
     "ca": "Català"
   },
   "timer": {
-    "timeRemaining": "{time} remaining",
     "timeUp": "Time's up!"
   }
 }

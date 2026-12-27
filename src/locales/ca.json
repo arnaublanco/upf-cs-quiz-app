@@ -1,20 +1,13 @@
 {
   "common": {
-    "live": "En directe",
-    "connecting": "Connectant",
-    "connectedTitle": "Connectat a Firebase",
-    "connectingTitle": "Connectant…",
     "exit": "Tanca la sessió",
     "cancel": "Cancel·lar",
     "previous": "← Anterior",
     "next": "Següent →",
-    "finish": "Finalitzar",
-    "back": "← Enrere",
     "signingIn": "Iniciant sessió…",
     "signingInAnonymous": "Iniciant sessió anònima…",
     "question": "Pregunta",
     "questionOf": "Pregunta {current} de {total}",
-    "questionSlash": "Pregunta {current} / {total}",
     "academicYear": "Curs acadèmic",
     "subject": "Assignatura",
     "seminar": "Seminari",
@@ -43,7 +36,6 @@
     "placeholderOutput": "p. ex. 12",
     "submitAnswer": "Enviar resposta",
     "submitting": "Enviant…",
-    "submitted": "Enviada",
     "correct": "Correcte!",
     "notQuite": "No del tot. S'esperava:",
     "fillInBlankDefault": "Omple el buit:",
@@ -59,12 +51,9 @@
     "missingAdminEmails": "No hi ha correus d'instructor configurats. Defineix VITE_ADMIN_EMAILS al .env i torna a compilar.",
     "signOut": "Tanca la sessió",
     "loggingIn": "Iniciant sessió…",
-    "logIn": "Iniciar sessió",
     "exitConfirm": "Vols tancar la sessió d'instructor?",
     "class": "Classe",
-    "classDescription": "Tria l'assignatura i el seminari abans d'iniciar la sessió. Es bloqueja mentre la sessió està activa.",
     "session": "Sessió",
-    "sessionControls": "Controls de sessió",
     "sections": "Seccions",
     "showLess": "Mostra'n menys",
     "clearNotices": "Esborra",
@@ -92,15 +81,13 @@
     "autoEndFailed": "No s'ha pogut finalitzar el qüestionari automàticament"
   },
   "student": {
-    "waitingTitle": "Esperant el professor...",
-    "waitingDescription": "El qüestionari encara no ha començat per a aquesta classe. Mantén aquesta pàgina oberta, s'actualitzarà quan el professor faci clic a Iniciar qüestionari.",
     "enterNameTitle": "Uneix-te a la classe",
     "enterNameDescription": "Introdueix el teu nom perquè el professor sàpiga que hi ets.",
     "nameLabel": "El teu nom",
     "namePlaceholder": "p. ex. Anna García",
     "nameRequired": "Introdueix el teu nom.",
     "joinClass": "Unir-me a la classe",
-    "editName": "Editar el nom",
+    "editName": "Canviar el nom",
     "editNameTitle": "Canvia el teu nom",
     "editNameDescription": "Actualitza com es mostra el teu nom al professor.",
     "saveName": "Desar el nom",
@@ -108,9 +95,10 @@
     "noQuestionsTitle": "No hi ha preguntes per a aquesta classe",
     "noQuestionsDescription": "Afegeix un fitxer de preguntes en aquest camí:",
     "submitFailed": "No s'ha pogut enviar la resposta",
-    "lastQuestion": "Aquesta és l'última pregunta. Mantén aquesta pàgina oberta, els resultats apareixeran quan el professor finalitzi el qüestionari.",
     "finishedTitle": "Has acabat!",
-    "finishedDescription": "Mantén aquesta pàgina oberta, els resultats apareixeran quan el professor finalitzi el qüestionari."
+    "finishedDescription": "Mantén aquesta pàgina oberta, els resultats apareixeran quan el professor finalitzi el qüestionari.",
+    "participants": "Participants",
+    "waitingForInstructor": "Esperant el professor"
   },
   "responses": {
     "liveResponses": "Respostes en directe",
@@ -137,7 +125,6 @@
     "ca": "Català"
   },
   "timer": {
-    "timeRemaining": "{time} restants",
     "timeUp": "S'ha acabat el temps!"
   }
 }
