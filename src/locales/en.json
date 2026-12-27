@@ -99,6 +99,7 @@
     "submitFailed": "Failed to submit answer",
     "finishedTitle": "All done!",
     "finishedDescription": "Keep this page open, your results will appear when your instructor ends the quiz.",
+    "finishedFloatingNames": "The floating names are classmates who have already finished.",
     "participants": "Participants",
     "waitingForInstructor": "Waiting for instructor",
     "waitingForStudents": "Waiting for the rest of students"

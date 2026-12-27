@@ -284,7 +284,7 @@ export function AdminPage() {
 
   if (!user) {
     return (
-      <Stage>
+      <Stage participants={participants}>
         <AdminSignInGate
           missingConfig={missingAdminConfig}
           loading={signInLoading}

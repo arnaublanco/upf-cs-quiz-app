@@ -19,6 +19,7 @@ import { useSessionResponses } from '../hooks/useSessionResponses';
 import { useSessionParticipants } from '../hooks/useSessionParticipants';
 import { responsesService } from '../services';
 import { parseStudentResponse } from '../lib/answers';
+import { hasStudentAnsweredAllQuestions } from '../lib/sessionProgress';
 import { getClassHeader } from '../lib/subjects';
 import { database } from '../lib/firebase';
 import { responsePath } from '../lib/quizState';
@@ -310,7 +311,7 @@ export function StudentPage() {
 
   if (needsName || (!quizState.isSessionActive && !showSummary)) {
     return (
-      <Stage>
+      <Stage participants={participants}>
         {needsName || isEditingName ? (
           <GlassCard live className="w-full max-w-md p-6">
             <StudentNameForm
@@ -369,12 +370,22 @@ export function StudentPage() {
   }
 
   if (hasFinishedQuiz && selfPaced) {
+    const finishedParticipants = Object.fromEntries(
+      Object.entries(participants).filter(
+        ([id]) =>
+          id === studentId ||
+          hasStudentAnsweredAllQuestions(id, questions.length, sessionResponses),
+      ),
+    );
     return (
-      <Stage>
+      <Stage participants={finishedParticipants}>
         <GlassCard live className="w-full max-w-md p-6 text-center">
           <h3 className="text-lg font-semibold quiz-heading">{t('student.finishedTitle')}</h3>
           <p className="mt-2 text-sm quiz-text-muted">
             {t('student.finishedDescription')}
+          </p>
+          <p className="mt-2 text-sm quiz-text-muted">
+            {t('student.finishedFloatingNames')}
           </p>
         </GlassCard>
       </Stage>

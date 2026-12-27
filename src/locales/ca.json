@@ -21,13 +21,13 @@
     "expectedAnswer": "Resposta esperada:",
     "answerRecorded": "Resposta registrada",
     "answerCannotBeEmpty": "La resposta no pot estar buida.",
-    "students": "estudiants",
-    "student": "estudiant"
+    "students": "alumnes",
+    "student": "alumne"
   },
   "questionType": {
     "multipleChoice": "Opció múltiple",
     "fillInTheBlank": "Omplir el buit",
-    "codeOutput": "Sortida de codi"
+    "codeOutput": "Sortida del codi"
   },
   "textAnswer": {
     "fillInBlank": "Omple el buit:",
@@ -58,20 +58,20 @@
     "showLess": "Mostra'n menys",
     "clearNotices": "Esborra",
     "teacherLedLabel": "Mode guiat pel professor",
-    "teacherLedDescription": "Tu controles quina pregunta veuen els estudiants. Desactivat = ritme propi.",
-    "showResultsLabel": "Mostrar resultats als estudiants",
-    "showResultsDescription": "Revela les respostes correctes als dispositius dels estudiants (només mode guiat). Es manté mentre canvies de pregunta.",
+    "teacherLedDescription": "Tu controles quina pregunta veuen els alumnes. Desactivat = ritme propi.",
+    "showResultsLabel": "Mostrar resultats als alumnes",
+    "showResultsDescription": "Revela les respostes correctes als dispositius dels alumnes (només mode guiat). Es manté mentre canvies de pregunta.",
     "quizInProgress": "Qüestionari en curs",
-    "quizInProgressDescription": "Els estudiants poden veure i respondre preguntes. El qüestionari acaba automàticament quan cada estudiant unit ha respost totes les preguntes.",
+    "quizInProgressDescription": "Els alumnes poden veure i respondre preguntes. El qüestionari acaba automàticament quan cada alumne unit ha respost totes les preguntes.",
     "studentsJoined": "{count} {students} units",
     "studentsWaiting": "{count} {students} esperant",
     "clearWaitingList": "Esborrar llista",
-    "clearWaitingListConfirm": "Vols eliminar tots els estudiants de la llista d'espera? Això només reinicia el comptador.",
-    "participantNames": "Estudiants a la classe",
+    "clearWaitingListConfirm": "Vols eliminar tots els alumnes de la llista d'espera? Això només reinicia el comptador.",
+    "participantNames": "alumnes a la classe",
     "noParticipantsYet": "Encara no s'ha unit ningú.",
     "endQuiz": "Finalitzar qüestionari",
-    "endQuizConfirm": "Vols finalitzar el qüestionari d'aquesta classe? Els estudiants deixaran la pregunta.",
-    "waitingToStart": "Els estudiants esperen que iniciïs el qüestionari per a aquesta classe.",
+    "endQuizConfirm": "Vols finalitzar el qüestionari d'aquesta classe? Els alumnes deixaran la pregunta.",
+    "waitingToStart": "Els alumnes esperen que iniciïs el qüestionari per a aquesta classe.",
     "startQuiz": "Iniciar qüestionari",
     "startQuizConfirm": "Iniciar un qüestionari nou? Esborrarà totes les respostes i participants d'aquesta classe.",
     "questionPreview": "Previsualització de la pregunta",
@@ -99,9 +99,10 @@
     "submitFailed": "No s'ha pogut enviar la resposta",
     "finishedTitle": "Has acabat!",
     "finishedDescription": "Mantén aquesta pàgina oberta, els resultats apareixeran quan el professor finalitzi el qüestionari.",
+    "finishedFloatingNames": "Els noms que floten són els companys que ja han acabat.",
     "participants": "Participants",
     "waitingForInstructor": "Esperant el professor",
-    "waitingForStudents": "Esperant la resta d'estudiants"
+    "waitingForStudents": "Esperant la resta d'alumnes"
   },
   "responses": {
     "liveResponses": "Respostes en directe",
@@ -111,16 +112,16 @@
   },
   "summary": {
     "title": "Resum del qüestionari",
-    "description": "El qüestionari ha acabat. Aquí tens els teus resultats i com ho ha fet la classe a cada pregunta.",
+    "description": "El qüestionari ha acabat. Aquí tens els teus resultats i com li ha anat a la classe a cada pregunta.",
     "yourScore": "La teva puntuació",
     "answeredOf": "{answered} de {total} respostes",
     "classAverage": "Mitjana de la classe",
-    "meanCorrectAnswers": "Mitjana entre {count} estudiants",
+    "meanCorrectAnswers": "Mitjana entre {count} alumnes",
     "yourAnswer": "La teva resposta",
     "correctAnswer": "Resposta correcta",
     "classPerformance": "Rendiment de la classe",
     "percentCorrect": "{percent}% han respost correctament",
-    "studentsCount": "{correct}/{total} estudiants",
+    "studentsCount": "{correct}/{total} alumnes",
     "noClassResponses": "Encara no hi ha respostes de la classe."
   },
   "language": {
