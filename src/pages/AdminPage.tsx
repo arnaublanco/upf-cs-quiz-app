@@ -23,7 +23,7 @@ import { useSessionResponses } from '../hooks/useSessionResponses';
 import { SubjectSeminarSelect } from '../components/SubjectSeminarSelect';
 import { LanguageSelect } from '../components/LanguageSelect';
 import { ParticipantList } from '../components/ParticipantList';
-import { QuestionTimer } from '../components/QuestionTimer';
+import { formatCountdown } from '../lib/timer';
 import { useQuizLocale } from '../hooks/useQuizLocale';
 import { useQuestionTimer } from '../hooks/useQuestionTimer';
 import {
@@ -388,15 +388,6 @@ export function AdminPage() {
                     {t(QUESTION_TYPE_KEYS[currentQuestion.type])}
                   </p>
                 </div>
-                {adminTimer.active ? (
-                  <div className="mb-4">
-                    <QuestionTimer
-                      remainingSeconds={adminTimer.remainingSeconds}
-                      expired={adminTimer.expired}
-                      progress={adminTimer.progress}
-                    />
-                  </div>
-                ) : null}
                 <QuestionMarkdown markdown={currentQuestion.question} />
                 <QuestionPreviewAnswers question={currentQuestion} />
                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -423,6 +414,19 @@ export function AdminPage() {
                   >
                     {t('common.next')}
                   </GlassButton>
+                  {adminTimer.active ? (
+                    <span
+                      className={`ml-auto text-sm font-semibold tabular-nums ${
+                        adminTimer.expired
+                          ? 'text-rose-500'
+                          : adminTimer.remainingSeconds <= 10
+                            ? 'text-amber-600'
+                            : 'quiz-text-muted'
+                      }`}
+                    >
+                      {adminTimer.expired ? '0s' : formatCountdown(adminTimer.remainingSeconds)}
+                    </span>
+                  ) : null}
                 </div>
               </div>
             ) : (
