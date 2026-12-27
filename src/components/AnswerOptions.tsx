@@ -27,14 +27,14 @@ export function AnswerOptions({
         const isCorrect = showFeedback && correctAnswer === answerIndex;
         const isWrong = showFeedback && isSelected && correctAnswer !== answerIndex;
 
-        const ring = isCorrect
-          ? 'ring-2 ring-emerald-500'
+        const trackBg = isCorrect
+          ? 'bg-blue-500/20! dark:bg-blue-500/25!'
           : isWrong
-            ? 'ring-2 ring-rose-500'
+            ? 'bg-rose-500/20! dark:bg-rose-500/25!'
             : '';
 
         return (
-          <div key={letter} className={`rounded-full ${ring}`}>
+          <div key={letter} className="rounded-full">
             <GlassSlideToConfirm
               size="lg"
               hint={false}
@@ -44,7 +44,7 @@ export function AnswerOptions({
               fillClassName="bg-[#007AFF] text-white dark:bg-white dark:text-neutral-900"
               successLabel={option}
               onConfirm={() => onSelect(answerIndex)}
-              className="w-full"
+              className={`w-full ${trackBg}`}
             >
               {option}
             </GlassSlideToConfirm>

@@ -446,8 +446,7 @@ export function AdminPage() {
                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
                   <GlassButton
                     size="lg"
-                    material="tinted"
-                    className="bg-orange-600 text-white"
+                    material="clear"
                     disabled={busy || questions.length === 0 || questionIndex === 0}
                     onClick={() =>
                       runAction(() => setCurrentQuestionIndex(Math.max(0, questionIndex - 1)))
@@ -458,7 +457,7 @@ export function AdminPage() {
                   <GlassButton
                     size="lg"
                     material="tinted"
-                    className="bg-emerald-600 text-white"
+                    className="bg-blue-600 text-white"
                     disabled={busy || questions.length === 0 || questionIndex >= questions.length - 1}
                     onClick={() =>
                       runAction(() =>
