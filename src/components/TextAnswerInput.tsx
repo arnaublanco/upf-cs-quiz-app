@@ -15,7 +15,6 @@ interface TextAnswerInputProps {
   disabled?: boolean;
   showFeedback?: boolean;
   submitting?: boolean;
-  showSubmitButton?: boolean;
   variant?: 'blank' | 'output';
 }
 
@@ -28,7 +27,6 @@ export function TextAnswerInput({
   disabled = false,
   showFeedback = false,
   submitting = false,
-  showSubmitButton = true,
   variant = 'blank',
 }: TextAnswerInputProps) {
   const { locale, t } = useQuizLocale();
@@ -36,7 +34,7 @@ export function TextAnswerInput({
 
   const hasSubmitted = submitted !== null && typeof submitted === 'string';
   const isCorrect = hasSubmitted && showFeedback && isCorrectResponse(question, submitted);
-  const locked = disabled || (showSubmitButton && hasSubmitted && !showFeedback);
+  const locked = disabled || (hasSubmitted && !showFeedback);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -52,7 +50,7 @@ export function TextAnswerInput({
       <Field name="answer">
         <FieldLabel className="mb-2 block text-sm font-medium quiz-text-body">{label}</FieldLabel>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-          <div className={variant === 'output' ? 'min-w-0 sm:w-72 sm:shrink-0' : 'min-w-0 sm:flex-1'}>
+          <div className="min-w-0 sm:w-72 sm:shrink-0">
             <GlassInput
               size="lg"
               required
@@ -73,21 +71,19 @@ export function TextAnswerInput({
               <GlassInputError match="valueMissing">{t('common.answerCannotBeEmpty')}</GlassInputError>
             </div>
           </div>
-          {showSubmitButton ? (
-            <GlassButton
-              type="submit"
-              size="lg"
-              material="tinted"
-              className={`bg-[#007AFF] text-white max-sm:self-center ${hasSubmitted ? 'disabled:opacity-100!' : ''}`}
-              disabled={disabled || submitting || (hasSubmitted && !showFeedback)}
-            >
-              {submitting
-                ? t('textAnswer.submitting')
-                : hasSubmitted
-                  ? t('common.answerRecorded')
-                  : t('textAnswer.submitAnswer')}
-            </GlassButton>
-          ) : null}
+          <GlassButton
+            type="submit"
+            size="lg"
+            material="tinted"
+            className={`bg-[#007AFF] text-white max-sm:self-center ${hasSubmitted ? 'disabled:opacity-100!' : ''}`}
+            disabled={disabled || submitting || (hasSubmitted && !showFeedback)}
+          >
+            {submitting
+              ? t('textAnswer.submitting')
+              : hasSubmitted
+                ? t('common.answerRecorded')
+                : t('textAnswer.submitAnswer')}
+          </GlassButton>
         </div>
       </Field>
 

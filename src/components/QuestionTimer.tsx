@@ -2,11 +2,10 @@ import { formatCountdown } from '../lib/timer';
 import { useQuizLocale } from '../hooks/useQuizLocale';
 
 interface QuestionTimerProps {
-  timeLimitSeconds: number;
   remainingSeconds: number;
   expired: boolean;
-  active: boolean;
-  progress?: number;
+  /** Share of the time already used, from 0 to 1. */
+  progress: number;
 }
 
 const SIZE = 52;
@@ -14,28 +13,9 @@ const STROKE = 4;
 const RADIUS = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-export function QuestionTimer({
-  timeLimitSeconds,
-  remainingSeconds,
-  expired,
-  active,
-  progress,
-}: QuestionTimerProps) {
+export function QuestionTimer({ remainingSeconds, expired, progress }: QuestionTimerProps) {
   const { t } = useQuizLocale();
-
-  if (!active) {
-    return null;
-  }
-
   const urgent = !expired && remainingSeconds <= 10;
-  const remainingRatio = expired
-    ? 0
-    : progress !== undefined
-      ? Math.max(0, Math.min(1, 1 - progress))
-      : timeLimitSeconds > 0
-        ? Math.max(0, Math.min(1, remainingSeconds / timeLimitSeconds))
-        : 0;
-  const dashOffset = CIRCUMFERENCE * (1 - remainingRatio);
 
   const ringColor = expired
     ? 'text-rose-500'
@@ -74,7 +54,7 @@ export function QuestionTimer({
           strokeWidth={STROKE}
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}
-          strokeDashoffset={dashOffset}
+          strokeDashoffset={CIRCUMFERENCE * progress}
           className={`transition-[stroke-dashoffset,color] duration-300 ease-linear ${ringColor}`}
         />
       </svg>

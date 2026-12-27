@@ -23,22 +23,19 @@ const UserIcon = () => (
 interface StudentNameFormProps {
   onSubmit: (name: string) => void;
   initialName?: string;
+  /** Set when changing an existing name; without it the form is for joining. */
   onCancel?: () => void;
-  mode?: 'join' | 'edit';
-  embedded?: boolean;
 }
 
 export function StudentNameForm({
   onSubmit,
   initialName = '',
   onCancel,
-  mode = 'join',
-  embedded = false,
 }: StudentNameFormProps) {
   const { t } = useQuizLocale();
   const [name, setName] = useState(initialName);
   const [error, setError] = useState<string | null>(null);
-  const isEdit = mode === 'edit';
+  const isEdit = Boolean(onCancel);
 
   useEffect(() => {
     setName(initialName);
@@ -57,7 +54,7 @@ export function StudentNameForm({
   }
 
   return (
-    <div className={embedded ? undefined : 'mx-auto max-w-md quiz-card p-8'}>
+    <div>
       <h2 className="text-xl font-semibold quiz-heading">
         {isEdit ? t('student.editNameTitle') : t('student.enterNameTitle')}
       </h2>

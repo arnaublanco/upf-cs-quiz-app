@@ -2,10 +2,17 @@ import ca from '../locales/ca.json';
 import en from '../locales/en.json';
 import type { Locale } from '../types/locale';
 import { DEFAULT_LOCALE } from '../types/locale';
+import type { QuestionType } from '../types/quiz';
 
 const catalogs: Record<Locale, Record<string, unknown>> = { en, ca };
 
 export type MessageKey = string;
+
+export const QUESTION_TYPE_KEYS: Record<QuestionType, MessageKey> = {
+  'multiple-choice': 'questionType.multipleChoice',
+  'fill-in-the-blank': 'questionType.fillInTheBlank',
+  'code-output': 'questionType.codeOutput',
+};
 
 function lookup(messages: Record<string, unknown>, key: string): string | undefined {
   const parts = key.split('.');

@@ -9,12 +9,12 @@ import {
 import type { SessionResponses } from '../lib/quizState';
 import type { Question, StudentResponse } from '../types/quiz';
 import { useQuizLocale } from '../hooks/useQuizLocale';
+import { QUESTION_TYPE_KEYS } from '../lib/i18n';
 import { InstitutionLogo } from './InstitutionLogo';
 import { GlassCard } from './liquid-glass';
-import { QuestionCard } from './QuestionCard';
+import { QuestionMarkdown } from './QuestionMarkdown';
 import { QuizAnimatedBackground } from './QuizAnimatedBackground';
 
-const muted = 'quiz-text-muted';
 const scoreBox = 'rounded-2xl border border-neutral-950/15 px-4 py-3';
 
 interface QuizSummaryProps {
@@ -46,12 +46,6 @@ export function QuizSummary({
 }: QuizSummaryProps) {
   const { locale, t } = useQuizLocale();
 
-  const questionTypeLabels: Record<Question['type'], string> = {
-    'multiple-choice': t('questionType.multipleChoice'),
-    'fill-in-the-blank': t('questionType.fillInTheBlank'),
-    'code-output': t('questionType.codeOutput'),
-  };
-
   const rows = questions.map((question, index) => {
     const studentAnswer = getStudentAnswer(sessionResponses, index, studentId);
     const classStats = computeCorrectnessStats(
@@ -78,7 +72,7 @@ export function QuizSummary({
     : meanCorrect.toFixed(1);
 
   return (
-    <div className="overflow-x-clip pb-12">
+    <div className="quiz-page overflow-x-clip pb-12">
       <section className="relative flex flex-col items-center px-4 pt-16 sm:pt-20">
         <InstitutionLogo className="relative mb-6 h-20 w-auto max-w-[min(100%,20rem)] object-contain" />
         <div className="relative flex w-full justify-center py-6">
@@ -86,31 +80,31 @@ export function QuizSummary({
             <QuizAnimatedBackground />
           </div>
           <GlassCard live className="relative z-10 w-full max-w-xl p-6">
-            <p className={`text-sm ${muted}`}>
+            <p className="text-sm quiz-text-muted">
               {classTitle}
               {classSubtitle ? ` · ${classSubtitle}` : null}
             </p>
             <h2 className="mt-1 text-xl font-semibold quiz-heading">{t('summary.title')}</h2>
-            <p className={`mt-2 text-sm ${muted}`}>{t('summary.description')}</p>
+            <p className="mt-2 text-sm quiz-text-muted">{t('summary.description')}</p>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <div className={scoreBox}>
-                <p className={`text-sm ${muted}`}>{t('summary.yourScore')}</p>
+                <p className="text-sm quiz-text-muted">{t('summary.yourScore')}</p>
                 <p className="mt-1 text-2xl font-semibold quiz-heading">
                   {correctCount}
-                  <span className={`text-lg font-medium ${muted}`}> / {questions.length}</span>
+                  <span className="text-lg font-medium quiz-text-muted"> / {questions.length}</span>
                 </p>
-                <p className={`text-sm ${muted}`}>
+                <p className="text-sm quiz-text-muted">
                   {t('summary.answeredOf', { answered: answeredCount, total: questions.length })}
                 </p>
               </div>
               <div className={scoreBox}>
-                <p className={`text-sm ${muted}`}>{t('summary.classAverage')}</p>
+                <p className="text-sm quiz-text-muted">{t('summary.classAverage')}</p>
                 <p className="mt-1 text-2xl font-semibold quiz-heading">
                   {formattedClassMean}
-                  <span className={`text-lg font-medium ${muted}`}> / {questions.length}</span>
+                  <span className="text-lg font-medium quiz-text-muted"> / {questions.length}</span>
                 </p>
-                <p className={`text-sm ${muted}`}>
+                <p className="text-sm quiz-text-muted">
                   {participantCount > 0
                     ? t('summary.meanCorrectAnswers', { count: participantCount })
                     : t('summary.noClassResponses')}
@@ -129,11 +123,9 @@ export function QuizSummary({
                 <p className="text-sm font-medium quiz-accent">
                   {t('common.question')} {index + 1}
                 </p>
-                {question.type ? (
-                  <span className="rounded-full border border-slate-300 px-2 py-0.5 text-xs quiz-text-muted">
-                    {questionTypeLabels[question.type]}
-                  </span>
-                ) : null}
+                <span className="rounded-full border border-slate-300 px-2 py-0.5 text-xs quiz-text-muted">
+                  {t(QUESTION_TYPE_KEYS[question.type])}
+                </span>
               </div>
               {isCorrect === null ? (
                 <span className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium quiz-text-muted">
@@ -151,13 +143,7 @@ export function QuizSummary({
             </div>
 
             <div className="mt-4 border-t border-slate-200 pt-4">
-              <QuestionCard
-                embedded
-                markdown={question.question}
-                questionNumber={index + 1}
-                totalQuestions={questions.length}
-                questionType={question.type}
-              />
+              <QuestionMarkdown markdown={question.question} />
             </div>
 
             <dl className="mt-4 space-y-3 border-t border-slate-200 pt-4 text-sm">

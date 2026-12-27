@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef, type ReactNode } from 'react';
-import { InstitutionLogo } from '../components/InstitutionLogo';
+import { useState, useEffect, useRef } from 'react';
 import { Layout } from '../components/Layout';
 import { GlassButton, GlassCard, GlassTabs } from '../components/liquid-glass';
 import {
@@ -12,9 +11,9 @@ import {
 } from '../components/liquid-glass/glass-dialog';
 import { GlassToaster, toast } from '../components/liquid-glass/glass-toast';
 import { Switch } from '../components/liquid-glass/controls/Switch';
-import { QuizAnimatedBackground } from '../components/QuizAnimatedBackground';
-import { QuestionCard } from '../components/QuestionCard';
+import { QuestionMarkdown } from '../components/QuestionMarkdown';
 import { QuestionPreviewAnswers } from '../components/QuestionPreviewAnswers';
+import { Stage } from '../components/Stage';
 import { ResponseInsights } from '../components/ResponseInsights';
 import { useAdminAuth } from '../hooks/useAdminAuth';
 import { useQuizState } from '../hooks/useQuizState';
@@ -39,7 +38,7 @@ import { haveAllParticipantsFinished } from '../lib/sessionProgress';
 import { listParticipantNames } from '../lib/participants';
 import { useQuestions } from '../hooks/useQuestions';
 import { getSeminarName, getSubject, getSubjectName } from '../lib/subjects';
-import type { QuestionType } from '../types/quiz';
+import { QUESTION_TYPE_KEYS } from '../lib/i18n';
 
 type AdminPanel = 'question' | 'session' | 'class';
 type PendingConfirm = 'start' | 'end' | 'clear' | 'exit';
@@ -55,12 +54,6 @@ function useNarrow() {
   }, []);
 
   return narrow;
-}
-
-function questionTypeKey(type: QuestionType) {
-  if (type === 'multiple-choice') return 'questionType.multipleChoice';
-  if (type === 'fill-in-the-blank') return 'questionType.fillInTheBlank';
-  return 'questionType.codeOutput';
 }
 
 function NoQuestionsMessage({
@@ -81,26 +74,6 @@ function NoQuestionsMessage({
         <code className="quiz-inline-code">{path}</code>
       </p>
     </div>
-  );
-}
-
-function AdminStage({
-  connected,
-  children,
-}: {
-  connected: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Layout connected={connected} title="" hideHeader>
-      <div className="relative flex min-h-dvh w-full items-center justify-center px-4">
-        <QuizAnimatedBackground />
-        <div className="relative z-10 w-full max-w-md">
-          <InstitutionLogo className="absolute bottom-full left-1/2 mb-6 h-20 w-auto max-w-[min(100%,20rem)] -translate-x-1/2 object-contain" />
-          {children}
-        </div>
-      </div>
-    </Layout>
   );
 }
 
@@ -180,7 +153,7 @@ function AdminAccessDenied({
 
 export function AdminPage() {
   const { user, loading: authLoading, error: authError, setError, isAdmin } = useAdminAuth();
-  const { quizState, connected } = useQuizState();
+  const { quizState } = useQuizState();
   const { t } = useQuizLocale();
   const questions = useQuestions(quizState.subjectId, quizState.seminarId);
   const [signInLoading, setSignInLoading] = useState(false);
@@ -291,27 +264,27 @@ export function AdminPage() {
 
   if (authLoading) {
     return (
-      <AdminStage connected={false}>
+      <Stage>
         <GlassCard live className="w-full max-w-md p-6">
           <p className="text-sm quiz-text-muted">{t('common.signingIn')}</p>
         </GlassCard>
-      </AdminStage>
+      </Stage>
     );
   }
 
   if (authError) {
     return (
-      <AdminStage connected={false}>
+      <Stage>
         <GlassCard live className="w-full max-w-md p-6">
           <p className="text-sm text-rose-300">{authError}</p>
         </GlassCard>
-      </AdminStage>
+      </Stage>
     );
   }
 
   if (!user) {
     return (
-      <AdminStage connected={connected}>
+      <Stage>
         <AdminSignInGate
           missingConfig={missingAdminConfig}
           loading={signInLoading}
@@ -328,18 +301,18 @@ export function AdminPage() {
             }
           }}
         />
-      </AdminStage>
+      </Stage>
     );
   }
 
   if (!isAdmin) {
     return (
-      <AdminStage connected={connected}>
+      <Stage>
         <AdminAccessDenied
           email={user.email ?? user.id}
           onSignOut={() => authService.signOut()}
         />
-      </AdminStage>
+      </Stage>
     );
   }
 
@@ -350,13 +323,7 @@ export function AdminPage() {
   const pending = confirm ? confirmCopy[confirm] : null;
 
   return (
-    <Layout
-      compact
-      connected={connected}
-      title=""
-      onAdminExit={() => setConfirm('exit')}
-      adminExitDisabled={busy}
-    >
+    <Layout onAdminExit={() => setConfirm('exit')} adminExitDisabled={busy}>
       <GlassToaster
         gather={false}
         labels={{ less: t('admin.showLess'), clear: t('admin.clearNotices') }}
@@ -418,26 +385,19 @@ export function AdminPage() {
                       total: questions.length,
                     })}
                     {' · '}
-                    {t(questionTypeKey(currentQuestion.type))}
+                    {t(QUESTION_TYPE_KEYS[currentQuestion.type])}
                   </p>
                 </div>
-                {quizState.isSessionActive && quizState.isTeacherLed ? (
+                {adminTimer.active ? (
                   <div className="mb-4">
                     <QuestionTimer
-                      timeLimitSeconds={currentQuestion.timeLimitSeconds}
                       remainingSeconds={adminTimer.remainingSeconds}
                       expired={adminTimer.expired}
-                      active={adminTimer.active}
+                      progress={adminTimer.progress}
                     />
                   </div>
                 ) : null}
-                <QuestionCard
-                  embedded
-                  markdown={currentQuestion.question}
-                  questionNumber={questionIndex + 1}
-                  totalQuestions={questions.length}
-                  questionType={currentQuestion.type}
-                />
+                <QuestionMarkdown markdown={currentQuestion.question} />
                 <QuestionPreviewAnswers question={currentQuestion} />
                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
                   <GlassButton
