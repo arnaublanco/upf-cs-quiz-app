@@ -13,7 +13,6 @@ import { QUESTION_TYPE_KEYS } from '../lib/i18n';
 import { InstitutionLogo } from './InstitutionLogo';
 import { GlassCard } from './liquid-glass';
 import { QuestionMarkdown } from './QuestionMarkdown';
-import { QuizAnimatedBackground } from './QuizAnimatedBackground';
 
 const scoreBox = 'rounded-2xl border border-neutral-950/15 px-4 py-3';
 
@@ -76,10 +75,7 @@ export function QuizSummary({
       <section className="relative flex flex-col items-center px-4 pt-16 sm:pt-20">
         <InstitutionLogo className="relative mb-6 h-20 w-auto max-w-[min(100%,20rem)] object-contain" />
         <div className="relative flex w-full justify-center py-6">
-          <div className="absolute inset-y-0 -inset-x-4">
-            <QuizAnimatedBackground />
-          </div>
-          <GlassCard live className="relative z-10 w-full max-w-xl p-6">
+          <GlassCard className="relative z-10 w-full max-w-xl p-6">
             <p className="text-sm quiz-text-muted">
               {classTitle}
               {classSubtitle ? ` · ${classSubtitle}` : null}
