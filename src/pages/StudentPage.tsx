@@ -26,6 +26,41 @@ import type { StudentResponse } from '../types/quiz';
 
 const ADVANCE_DELAY_MS = 2000;
 
+interface SavedProgress {
+  sessionStartedAt: number;
+  index: number;
+  questionStartedAt: number;
+  finished: boolean;
+}
+
+function readProgress(studentId: string, sessionStartedAt: number): SavedProgress | null {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(`quiz-progress:${studentId}`) ?? 'null',
+    ) as SavedProgress | null;
+    if (
+      saved?.sessionStartedAt !== sessionStartedAt ||
+      !Number.isInteger(saved.index) ||
+      saved.index < 0 ||
+      typeof saved.questionStartedAt !== 'number' ||
+      typeof saved.finished !== 'boolean'
+    ) {
+      return null;
+    }
+    return saved;
+  } catch {
+    return null;
+  }
+}
+
+function saveProgress(studentId: string, progress: SavedProgress) {
+  try {
+    localStorage.setItem(`quiz-progress:${studentId}`, JSON.stringify(progress));
+  } catch {
+    // Storage can be unavailable (private mode); progress just won't survive a refresh.
+  }
+}
+
 export function StudentPage() {
   const { studentId, loading: authLoading, error: authError } = useAuth();
   const { quizState } = useQuizState();
@@ -45,10 +80,25 @@ export function StudentPage() {
   const [isEditingName, setIsEditingName] = useState(false);
   const [localQuestionStartedAt, setLocalQuestionStartedAt] = useState(0);
   const [hasFinishedQuiz, setHasFinishedQuiz] = useState(false);
+  const [appliedSessionKey, setAppliedSessionKey] = useState<string | null>(null);
 
   const classHeader = getClassHeader(quizState.subjectId, quizState.seminarId, quizState.locale);
 
   const selfPaced = quizState.isSessionActive && !quizState.isTeacherLed;
+  const sessionStartedAt = quizState.isSessionActive ? quizState.currentQuestionStartedAt : 0;
+
+  // Start each quiz from the saved progress, unless it's a new one.
+  if (studentId && sessionStartedAt > 0) {
+    const sessionKey = `${studentId}:${sessionStartedAt}`;
+    if (appliedSessionKey !== sessionKey) {
+      setAppliedSessionKey(sessionKey);
+      const saved = readProgress(studentId, sessionStartedAt);
+      setLocalIndex(saved?.index ?? 0);
+      setLocalQuestionStartedAt(saved?.questionStartedAt ?? 0);
+      setHasFinishedQuiz(saved?.finished ?? false);
+    }
+  }
+
   const activeIndex = quizState.isTeacherLed
     ? quizState.currentQuestionIndex
     : localIndex;
@@ -80,15 +130,18 @@ export function StudentPage() {
   useEffect(() => {
     if (quizState.isSessionActive) {
       setSessionWasActive(true);
-      setLocalIndex(0);
-      setHasFinishedQuiz(false);
     }
   }, [quizState.isSessionActive]);
 
-  // 0 keeps the countdown off until the student is working at their own pace.
+  // The countdown only runs at the student's own pace, so reset it when leaving
+  // that mode and start it when entering. A restored start time is kept as is.
   useEffect(() => {
-    setLocalQuestionStartedAt(selfPaced ? Date.now() : 0);
-  }, [selfPaced]);
+    if (selfPaced && localQuestionStartedAt === 0) {
+      setLocalQuestionStartedAt(Date.now());
+    } else if (!selfPaced && localQuestionStartedAt !== 0) {
+      setLocalQuestionStartedAt(0);
+    }
+  }, [selfPaced, localQuestionStartedAt]);
 
   // Self-paced: move on shortly after an answer, or right away when time runs out.
   useEffect(() => {
@@ -114,6 +167,18 @@ export function StudentPage() {
       goToNextQuestion();
     }
   }, [selfPaced, submitting, currentQuestion, isLastQuestion, clampedIndex, hasAnswered, timer.expired]);
+
+  // Remember progress on this device, so a refresh picks up where the student left off.
+  useEffect(() => {
+    if (studentId && selfPaced && sessionStartedAt > 0 && localQuestionStartedAt > 0) {
+      saveProgress(studentId, {
+        sessionStartedAt,
+        index: localIndex,
+        questionStartedAt: localQuestionStartedAt,
+        finished: hasFinishedQuiz,
+      });
+    }
+  }, [studentId, selfPaced, sessionStartedAt, localIndex, localQuestionStartedAt, hasFinishedQuiz]);
 
   const sessionResponsesEnabled =
     Boolean(studentId) && (quizState.isSessionActive || sessionWasActive);
