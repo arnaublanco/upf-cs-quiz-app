@@ -23,7 +23,7 @@ npm install
 1. Create a [Firebase project](https://console.firebase.google.com/).
 2. Enable **Realtime Database** (start in **locked mode**, then paste rules from `firebase.rules.json`).
 3. Enable **Authentication → Sign-in method → Anonymous** (students) and **Google** (instructor).
-4. In **Authentication → Settings → Authorized domains**, add `arnaublanco.com` and `localhost`.
+4. In **Authentication → Settings → Authorized domains**, add `your-domain.com` and `localhost`.
 5. Copy `.env.example` to `.env` and fill in your Firebase web app config plus your instructor email(s).
 
 ```bash
