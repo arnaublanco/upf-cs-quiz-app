@@ -1,4 +1,5 @@
 import { ANSWER_LABELS, type AnswerIndex } from '../types/quiz';
+import { GlassSlideToConfirm } from './liquid-glass';
 
 interface AnswerOptionsProps {
   options: [string, string, string, string];
@@ -18,45 +19,36 @@ export function AnswerOptions({
   correctAnswer,
 }: AnswerOptionsProps) {
   return (
-    <div className="mt-6 grid gap-3">
+    <div className="mt-6 grid justify-center gap-3 sm:grid-cols-[repeat(2,18rem)]">
       {options.map((option, index) => {
         const answerIndex = index as AnswerIndex;
+        const letter = ANSWER_LABELS[index];
         const isSelected = selected === answerIndex;
         const isCorrect = showFeedback && correctAnswer === answerIndex;
         const isWrong = showFeedback && isSelected && correctAnswer !== answerIndex;
 
-        let className =
-          'flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left transition';
-
-        if (isCorrect) {
-          className += ' border-emerald-500 bg-emerald-500/10';
-        } else if (isWrong) {
-          className += ' border-rose-500 bg-rose-500/10';
-        } else if (isSelected) {
-          className += ' border-cyan-500 bg-cyan-500/10';
-        } else {
-          className += ' quiz-option-default';
-        }
-
-        if (disabled) {
-          className += ' cursor-not-allowed opacity-80';
-        } else {
-          className += ' cursor-pointer';
-        }
+        const trackBg = isCorrect
+          ? 'bg-blue-500/20!'
+          : isWrong
+            ? 'bg-rose-500/20!'
+            : '';
 
         return (
-          <button
-            key={ANSWER_LABELS[index]}
-            type="button"
-            className={className}
-            onClick={() => onSelect(answerIndex)}
-            disabled={disabled}
-          >
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-sm font-semibold quiz-option-label">
-              {ANSWER_LABELS[index]}
-            </span>
-            <span className="text-sm leading-relaxed quiz-text-body sm:text-base">{option}</span>
-          </button>
+          <div key={letter} className="rounded-full">
+            <GlassSlideToConfirm
+              size="lg"
+              hint={false}
+              fill={false}
+              disabled={disabled && !isSelected}
+              icon={<span className="text-base font-semibold">{letter}</span>}
+              fillClassName="bg-[#007AFF] text-white"
+              successLabel={option}
+              onConfirm={() => onSelect(answerIndex)}
+              className={`w-full ${trackBg}`}
+            >
+              {option}
+            </GlassSlideToConfirm>
+          </div>
         );
       })}
     </div>

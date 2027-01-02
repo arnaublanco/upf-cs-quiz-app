@@ -1,7 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
 import { Layout } from '../components/Layout';
-import { QuestionCard } from '../components/QuestionCard';
+import { GlassButton, GlassCard, GlassTabs } from '../components/liquid-glass';
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from '../components/liquid-glass/glass-dialog';
+import { GlassToaster, toast } from '../components/liquid-glass/glass-toast';
+import { Switch } from '../components/liquid-glass/controls/Switch';
+import { QuestionMarkdown } from '../components/QuestionMarkdown';
 import { QuestionPreviewAnswers } from '../components/QuestionPreviewAnswers';
+import { Stage } from '../components/Stage';
 import { ResponseInsights } from '../components/ResponseInsights';
 import { useAdminAuth } from '../hooks/useAdminAuth';
 import { useQuizState } from '../hooks/useQuizState';
@@ -11,7 +23,7 @@ import { useSessionResponses } from '../hooks/useSessionResponses';
 import { SubjectSeminarSelect } from '../components/SubjectSeminarSelect';
 import { LanguageSelect } from '../components/LanguageSelect';
 import { ParticipantList } from '../components/ParticipantList';
-import { QuestionTimer } from '../components/QuestionTimer';
+import { formatCountdown } from '../lib/timer';
 import { useQuizLocale } from '../hooks/useQuizLocale';
 import { useQuestionTimer } from '../hooks/useQuestionTimer';
 import {
@@ -25,7 +37,24 @@ import { authService } from '../services';
 import { haveAllParticipantsFinished } from '../lib/sessionProgress';
 import { listParticipantNames } from '../lib/participants';
 import { useQuestions } from '../hooks/useQuestions';
-import { getClassHeader, getSubject } from '../lib/subjects';
+import { getSeminarName, getSubject, getSubjectName } from '../lib/subjects';
+import { QUESTION_TYPE_KEYS } from '../lib/i18n';
+
+type AdminPanel = 'question' | 'session' | 'class';
+type PendingConfirm = 'start' | 'end' | 'clear' | 'exit';
+
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 1023px)').matches);
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 1023px)');
+    const apply = () => setNarrow(query.matches);
+    query.addEventListener('change', apply);
+    return () => query.removeEventListener('change', apply);
+  }, []);
+
+  return narrow;
+}
 
 function NoQuestionsMessage({
   subjectId,
@@ -38,52 +67,13 @@ function NoQuestionsMessage({
   const path = `src/data/questions/${subjectId}/${seminarId}.json`;
 
   return (
-    <div className="quiz-card p-6">
+    <div className="rounded-[28px] border border-neutral-950/15 p-6">
       <p className="font-medium quiz-text-body">{t('admin.noQuestionsTitle')}</p>
       <p className="mt-2 text-sm quiz-text-muted">
         {t('admin.noQuestionsDescription')}{' '}
         <code className="quiz-inline-code">{path}</code>
       </p>
     </div>
-  );
-}
-
-function Toggle({
-  label,
-  description,
-  checked,
-  onChange,
-  disabled,
-}: {
-  label: string;
-  description: string;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 quiz-card-muted px-4 py-3">
-      <div>
-        <p className="font-medium quiz-text-body">{label}</p>
-        <p className="text-sm quiz-text-muted">{description}</p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition ${
-          checked ? 'bg-cyan-500' : 'quiz-toggle-off'
-        } disabled:opacity-50`}
-      >
-        <span
-          className={`absolute top-0.5 h-6 w-6 rounded-full bg-white transition ${
-            checked ? 'left-5' : 'left-0.5'
-          }`}
-        />
-      </button>
-    </label>
   );
 }
 
@@ -101,8 +91,8 @@ function AdminSignInGate({
   const { t } = useQuizLocale();
 
   return (
-    <div className="mx-auto max-w-md quiz-card p-8">
-      <h2 className="text-xl font-semibold quiz-heading">{t('admin.instructorAccess')}</h2>
+    <GlassCard live className="w-full max-w-md p-6">
+      <h3 className="text-lg font-semibold quiz-heading">{t('admin.instructorAccess')}</h3>
       <p className="mt-2 text-sm quiz-text-muted">{t('admin.signInDescription')}</p>
       <div className="mt-6 space-y-4">
         {missingConfig ? (
@@ -110,21 +100,23 @@ function AdminSignInGate({
             {t('admin.missingAdminEmails')}
           </p>
         ) : (
-          <button
-            type="button"
+          <GlassButton
+            size="lg"
+            material="tinted"
+            className="w-full bg-blue-600 text-white"
             disabled={loading}
+            icon={<span className="text-base font-semibold text-white">G</span>}
+            iconPosition="start"
             onClick={() => {
               void onSignIn();
             }}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-900"
           >
-            <span className="text-base font-semibold text-[#4285F4]">G</span>
-            <span>{loading ? t('admin.loggingIn') : t('admin.signInWithGoogle')}</span>
-          </button>
+            {loading ? t('admin.loggingIn') : t('admin.signInWithGoogle')}
+          </GlassButton>
         )}
         {error ? <p className="text-sm text-rose-400">{error}</p> : null}
       </div>
-    </div>
+    </GlassCard>
   );
 }
 
@@ -139,33 +131,36 @@ function AdminAccessDenied({
   const [loading, setLoading] = useState(false);
 
   return (
-    <div className="mx-auto max-w-md quiz-card p-8 text-center">
-      <h2 className="text-xl font-semibold quiz-heading">{t('admin.instructorAccess')}</h2>
+    <GlassCard live className="w-full max-w-md p-6">
+      <h3 className="text-lg font-semibold quiz-heading">{t('admin.instructorAccess')}</h3>
       <p className="mt-2 text-sm quiz-text-muted">{t('admin.accessDenied')}</p>
       <p className="mt-4 text-sm quiz-text-body">{email}</p>
-      <button
-        type="button"
+      <GlassButton
+        size="lg"
+        material="tinted"
+        className="mt-6 bg-blue-600 text-white"
         disabled={loading}
         onClick={() => {
           setLoading(true);
           void onSignOut().finally(() => setLoading(false));
         }}
-        className="quiz-border-btn mt-6 px-5 py-2.5"
       >
         {t('admin.signOut')}
-      </button>
-    </div>
+      </GlassButton>
+    </GlassCard>
   );
 }
 
 export function AdminPage() {
   const { user, loading: authLoading, error: authError, setError, isAdmin } = useAdminAuth();
-  const { quizState, connected } = useQuizState();
+  const { quizState } = useQuizState();
   const { t } = useQuizLocale();
   const questions = useQuestions(quizState.subjectId, quizState.seminarId);
-  const [actionError, setActionError] = useState<string | null>(null);
   const [signInLoading, setSignInLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState<PendingConfirm | null>(null);
+  const [panel, setPanel] = useState<AdminPanel>('question');
+  const narrow = useNarrow();
   const autoEndingRef = useRef(false);
   const missingAdminConfig = getAdminEmails().length === 0;
 
@@ -218,7 +213,7 @@ export function AdminPage() {
     autoEndingRef.current = true;
     updateQuizState({ isSessionActive: false }).catch((err: unknown) => {
       autoEndingRef.current = false;
-      setActionError(err instanceof Error ? err.message : t('admin.autoEndFailed'));
+      toast.error(err instanceof Error ? err.message : t('admin.autoEndFailed'));
     });
   }, [
     isAdmin,
@@ -229,38 +224,67 @@ export function AdminPage() {
   ]);
 
   async function runAction(action: () => Promise<void>) {
-    setActionError(null);
     setBusy(true);
     try {
       await action();
     } catch (err: unknown) {
-      setActionError(err instanceof Error ? err.message : t('admin.actionFailed'));
+      toast.error(err instanceof Error ? err.message : t('admin.actionFailed'));
     } finally {
       setBusy(false);
     }
   }
 
-  const classHeader = getClassHeader(quizState.subjectId, quizState.seminarId, quizState.locale);
+  function runConfirmed() {
+    const kind = confirm;
+    if (kind === 'start') {
+      void runAction(() =>
+        startFreshSession(quizState.academicYear, quizState.subjectId, quizState.seminarId),
+      );
+    } else if (kind === 'end') {
+      void runAction(() => updateQuizState({ isSessionActive: false }));
+    } else if (kind === 'clear') {
+      void runAction(() =>
+        clearSessionParticipants(quizState.academicYear, quizState.subjectId, quizState.seminarId),
+      );
+    } else if (kind === 'exit') {
+      void runAction(() => authService.signOut());
+    }
+  }
+
+  const confirmCopy: Record<PendingConfirm, { title: string; body: string; action: string }> = {
+    start: { title: t('admin.startQuiz'), body: t('admin.startQuizConfirm'), action: t('admin.startQuiz') },
+    end: { title: t('admin.endQuiz'), body: t('admin.endQuizConfirm'), action: t('admin.endQuiz') },
+    clear: {
+      title: t('admin.clearWaitingList'),
+      body: t('admin.clearWaitingListConfirm'),
+      action: t('admin.clearWaitingList'),
+    },
+    exit: { title: t('common.exit'), body: t('admin.exitConfirm'), action: t('common.exit') },
+  };
 
   if (authLoading) {
     return (
-      <Layout connected={false} title={classHeader.title} subtitle={classHeader.subtitle}>
-        <p className="quiz-text-muted">{t('common.signingIn')}</p>
-      </Layout>
+      <Stage>
+        <GlassCard live className="w-full max-w-md p-6">
+          <p className="text-sm quiz-text-muted">{t('common.signingIn')}</p>
+        </GlassCard>
+      </Stage>
     );
   }
 
   if (authError) {
     return (
-      <Layout connected={false} title={classHeader.title} subtitle={classHeader.subtitle}>
-        <p className="text-rose-300">{authError}</p>
-      </Layout>
+      <Stage>
+        <GlassCard live className="w-full max-w-md p-6">
+          <p className="text-sm text-rose-300">{authError}</p>
+        </GlassCard>
+      </Stage>
     );
   }
 
   if (!user) {
     return (
-      <Layout connected={connected} title={classHeader.title} subtitle={classHeader.subtitle}>
+      <Stage participants={participants}>
         <AdminSignInGate
           missingConfig={missingAdminConfig}
           loading={signInLoading}
@@ -277,252 +301,265 @@ export function AdminPage() {
             }
           }}
         />
-      </Layout>
+      </Stage>
     );
   }
 
   if (!isAdmin) {
     return (
-      <Layout connected={connected} title={classHeader.title} subtitle={classHeader.subtitle}>
+      <Stage>
         <AdminAccessDenied
           email={user.email ?? user.id}
           onSignOut={() => authService.signOut()}
         />
-      </Layout>
+      </Stage>
     );
   }
 
-  return (
-    <Layout
-      connected={connected}
-      title={classHeader.title}
-      subtitle={classHeader.subtitle}
-      onAdminExit={() => {
-        if (!window.confirm(t('admin.exitConfirm'))) {
-          return;
-        }
-        void runAction(() => authService.signOut());
-      }}
-      adminExitDisabled={busy}
-    >
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="space-y-4">
-          <div className="quiz-card p-6">
-            <h2 className="text-lg font-semibold quiz-heading">{t('admin.class')}</h2>
-            <p className="mt-1 text-sm quiz-text-muted">{t('admin.classDescription')}</p>
-            <div className="mt-4 space-y-4">
-              <LanguageSelect
-                value={quizState.locale}
-                disabled={busy}
-                onChange={(locale) => {
-                  void runAction(() => updateQuizState({ locale }));
-                }}
-              />
-              <SubjectSeminarSelect
-                subjectId={quizState.subjectId}
-                seminarId={quizState.seminarId}
-                disabled={busy || quizState.isSessionActive}
-                onSubjectChange={(subjectId) => {
-                  const seminars = getSubject(subjectId)?.seminars ?? [];
-                  void runAction(() =>
-                    updateQuizState({
-                      subjectId,
-                      seminarId: seminars[0]?.id ?? quizState.seminarId,
-                    }),
-                  );
-                }}
-                onSeminarChange={(seminarId) => {
-                  void runAction(() => updateQuizState({ seminarId }));
-                }}
-              />
-            </div>
-          </div>
+  const showQuestion = !narrow || panel === 'question';
+  const showSession = !narrow || panel === 'session';
+  const showClass = !narrow || panel === 'class';
+  const classSummary = `${getSubjectName(quizState.subjectId, quizState.locale)} · ${getSeminarName(quizState.subjectId, quizState.seminarId, quizState.locale)}`;
+  const pending = confirm ? confirmCopy[confirm] : null;
 
-          <div className="quiz-card p-6">
-            <h2 className="text-lg font-semibold quiz-heading">{t('admin.sessionControls')}</h2>
-            <div className="mt-4 space-y-3">
-              <Toggle
-                label={t('admin.teacherLedLabel')}
-                description={t('admin.teacherLedDescription')}
-                checked={quizState.isTeacherLed}
-                disabled={busy || !quizState.isSessionActive}
-                onChange={(value) => runAction(() => updateQuizState({ isTeacherLed: value }))}
+  return (
+    <Layout onAdminExit={() => setConfirm('exit')} adminExitDisabled={busy}>
+      <GlassToaster
+        gather={false}
+        labels={{ less: t('admin.showLess'), clear: t('admin.clearNotices') }}
+      />
+      {narrow ? (
+        <GlassTabs
+          aria-label={t('admin.sections')}
+          className="mb-4"
+          value={panel}
+          onValueChange={setPanel}
+          options={[
+            { value: 'question', label: t('common.question') },
+            { value: 'session', label: t('admin.session') },
+            { value: 'class', label: t('admin.class') },
+          ]}
+        />
+      ) : null}
+      {showClass ? (
+        <div className="relative mb-6 w-full rounded-[28px] border border-neutral-950/15 p-6">
+            <p className="text-sm font-medium">{classSummary}</p>
+            <div className="mt-4 space-y-4">
+                <LanguageSelect
+                  value={quizState.locale}
+                  disabled={busy}
+                  onChange={(locale) => {
+                    void runAction(() => updateQuizState({ locale }));
+                  }}
+                />
+                <SubjectSeminarSelect
+                  subjectId={quizState.subjectId}
+                  seminarId={quizState.seminarId}
+                  disabled={busy || quizState.isSessionActive}
+                  onSubjectChange={(subjectId) => {
+                    const seminars = getSubject(subjectId)?.seminars ?? [];
+                    void runAction(() =>
+                      updateQuizState({
+                        subjectId,
+                        seminarId: seminars[0]?.id ?? quizState.seminarId,
+                      }),
+                    );
+                  }}
+                  onSeminarChange={(seminarId) => {
+                    void runAction(() => updateQuizState({ seminarId }));
+                  }}
+                />
+              </div>
+        </div>
+      ) : null}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(16rem,0.85fr)]">
+        {showQuestion ? (
+          <div className="space-y-6">
+            {currentQuestion ? (
+              <div className="rounded-[28px] border border-neutral-950/15 p-4">
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-sm font-medium quiz-text-muted">{t('admin.questionPreview')}</p>
+                  <p className="text-sm quiz-text-muted">
+                    {t('common.questionOf', {
+                      current: questionIndex + 1,
+                      total: questions.length,
+                    })}
+                    {' · '}
+                    {t(QUESTION_TYPE_KEYS[currentQuestion.type])}
+                  </p>
+                </div>
+                <QuestionMarkdown markdown={currentQuestion.question} />
+                <QuestionPreviewAnswers question={currentQuestion} />
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                  <GlassButton
+                    size="lg"
+                    material="clear"
+                    disabled={busy || questions.length === 0 || questionIndex === 0}
+                    onClick={() =>
+                      runAction(() => setCurrentQuestionIndex(Math.max(0, questionIndex - 1)))
+                    }
+                  >
+                    {t('common.previous')}
+                  </GlassButton>
+                  <GlassButton
+                    size="lg"
+                    material="tinted"
+                    className="bg-blue-600 text-white"
+                    disabled={busy || questions.length === 0 || questionIndex >= questions.length - 1}
+                    onClick={() =>
+                      runAction(() =>
+                        setCurrentQuestionIndex(Math.min(questions.length - 1, questionIndex + 1)),
+                      )
+                    }
+                  >
+                    {t('common.next')}
+                  </GlassButton>
+                  {adminTimer.active ? (
+                    <span
+                      className={`ml-auto text-sm font-semibold tabular-nums ${
+                        adminTimer.expired
+                          ? 'text-rose-500'
+                          : adminTimer.remainingSeconds <= 10
+                            ? 'text-amber-600'
+                            : 'quiz-text-muted'
+                      }`}
+                    >
+                      {adminTimer.expired ? '0s' : formatCountdown(adminTimer.remainingSeconds)}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <NoQuestionsMessage subjectId={quizState.subjectId} seminarId={quizState.seminarId} />
+            )}
+            {currentQuestion && quizState.isSessionActive ? (
+              <ResponseInsights
+                question={currentQuestion}
+                responses={responses}
+                showCorrectHighlight={quizState.showResults}
               />
-              <Toggle
-                label={t('admin.showResultsLabel')}
-                description={t('admin.showResultsDescription')}
-                checked={quizState.showResults}
-                disabled={busy || !quizState.isSessionActive || !quizState.isTeacherLed}
-                onChange={(value) => runAction(() => updateQuizState({ showResults: value }))}
-              />
-              <div className="quiz-card-muted px-4 py-4">
-                {quizState.isSessionActive ? (
-                  <div>
-                    <div className="flex flex-wrap items-start justify-between gap-3">
+            ) : null}
+          </div>
+        ) : null}
+
+        {showSession ? (
+            <div className="rounded-[28px] border border-neutral-950/15 p-6">
+                <h2 className="text-lg font-semibold quiz-heading">{t('admin.session')}</h2>
+                <div className="mt-4 space-y-4">
+                  <div className="[&>div]:flex [&>div]:w-full [&>div]:items-start [&>div]:justify-between [&>div]:gap-4 [&_label]:min-w-0 [&_label]:flex-1">
+                    <Switch
+                      labelSide="left"
+                      label={t('admin.teacherLedLabel')}
+                      description={t('admin.teacherLedDescription')}
+                      checked={quizState.isTeacherLed}
+                      disabled={busy || !quizState.isSessionActive}
+                      onChange={(value) => {
+                        void runAction(() => updateQuizState({ isTeacherLed: value }));
+                      }}
+                    />
+                  </div>
+                  <div className="[&>div]:flex [&>div]:w-full [&>div]:items-start [&>div]:justify-between [&>div]:gap-4 [&_label]:min-w-0 [&_label]:flex-1">
+                    <Switch
+                      labelSide="left"
+                      label={t('admin.showResultsLabel')}
+                      description={t('admin.showResultsDescription')}
+                      checked={quizState.showResults}
+                      disabled={busy || !quizState.isSessionActive || !quizState.isTeacherLed}
+                      onChange={(value) => {
+                        void runAction(() => updateQuizState({ showResults: value }));
+                      }}
+                    />
+                  </div>
+                  <div className="rounded-[28px] border border-neutral-950/15 px-4 py-4">
+                    {quizState.isSessionActive ? (
                       <div>
-                        <p className="font-medium text-emerald-600 dark:text-emerald-400">
+                        <p className="font-medium text-emerald-600">
                           {t('admin.quizInProgress')}
                         </p>
                         <p className="text-sm quiz-text-muted">{t('admin.quizInProgressDescription')}</p>
                         <p className="mt-2 text-sm font-medium quiz-accent-strong">
                           {t('admin.studentsJoined', {
                             count: participantCount,
-                            students:
-                              participantCount === 1 ? t('common.student') : t('common.students'),
+                            students: participantCount === 1 ? t('common.student') : t('common.students'),
                           })}
                         </p>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => runAction(() => updateQuizState({ isSessionActive: false }))}
-                        className="quiz-border-btn px-4 py-2"
-                      >
-                        {t('admin.endQuiz')}
-                      </button>
-                    </div>
-                    <ParticipantList
-                      participants={participants}
-                      emptyMessage={t('admin.noParticipantsYet')}
-                    />
-                  </div>
-                ) : (
-                  <div>
-                    <p className="mb-1 text-sm quiz-text-muted">{t('admin.waitingToStart')}</p>
-                    <div className="mb-3 flex flex-wrap items-center gap-3">
-                      <p className="text-sm font-medium quiz-accent-strong">
-                        {t('admin.studentsWaiting', {
-                          count: participantCount,
-                          students:
-                            participantCount === 1 ? t('common.student') : t('common.students'),
-                        })}
-                      </p>
-                      {participantCount > 0 ? (
-                        <button
-                          type="button"
+                        <GlassButton
+                          size="lg"
+                          material="tinted"
+                          className="mt-4 bg-blue-600 text-white"
                           disabled={busy}
-                          onClick={() => {
-                            if (!window.confirm(t('admin.clearWaitingListConfirm'))) {
-                              return;
-                            }
-                            void runAction(() =>
-                              clearSessionParticipants(
-                                quizState.academicYear,
-                                quizState.subjectId,
-                                quizState.seminarId,
-                              ),
-                            );
-                          }}
-                          className="quiz-border-btn px-3 py-1.5 text-sm"
+                          onClick={() => setConfirm('end')}
                         >
-                          {t('admin.clearWaitingList')}
-                        </button>
-                      ) : null}
-                    </div>
-                    <ParticipantList
-                      participants={participants}
-                      emptyMessage={t('admin.noParticipantsYet')}
-                    />
-                    <button
-                      type="button"
-                      disabled={busy || questions.length === 0}
-                      onClick={() => {
-                        if (!window.confirm(t('admin.startQuizConfirm'))) {
-                          return;
-                        }
-                        void runAction(() =>
-                          startFreshSession(
-                            quizState.academicYear,
-                            quizState.subjectId,
-                            quizState.seminarId,
-                          ),
-                        );
-                      }}
-                      className="mt-4 rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-white transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {t('admin.startQuiz')}
-                    </button>
+                          {t('admin.endQuiz')}
+                        </GlassButton>
+                        <ParticipantList
+                          participants={participants}
+                          emptyMessage={t('admin.noParticipantsYet')}
+                        />
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="mb-1 text-sm quiz-text-muted">{t('admin.waitingToStart')}</p>
+                        <div className="mb-3 flex flex-wrap items-center gap-3">
+                          <p className="text-sm font-medium quiz-accent-strong">
+                            {t('admin.studentsWaiting', {
+                              count: participantCount,
+                              students: participantCount === 1 ? t('common.student') : t('common.students'),
+                            })}
+                          </p>
+                          {participantCount > 0 ? (
+                            <GlassButton
+                              size="md"
+                              material="tinted"
+                              className="bg-blue-600 text-white"
+                              disabled={busy}
+                              onClick={() => setConfirm('clear')}
+                            >
+                              {t('admin.clearWaitingList')}
+                            </GlassButton>
+                          ) : null}
+                        </div>
+                        <ParticipantList
+                          participants={participants}
+                          emptyMessage={t('admin.noParticipantsYet')}
+                        />
+                        <GlassButton
+                          size="lg"
+                          material="tinted"
+                          className="mt-4 bg-blue-600 text-white"
+                          disabled={busy || questions.length === 0}
+                          onClick={() => setConfirm('start')}
+                        >
+                          {t('admin.startQuiz')}
+                        </GlassButton>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                </div>
             </div>
-
-            {actionError ? <p className="mt-4 text-sm text-rose-400">{actionError}</p> : null}
-          </div>
-        </section>
-
-        <section className="space-y-6">
-          {currentQuestion ? (
-            <>
-              <ResponseInsights
-                question={currentQuestion}
-                responses={responses}
-                showCorrectHighlight={quizState.showResults}
-              />
-
-              <div className="quiz-card p-4">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-medium quiz-text-muted">{t('admin.questionPreview')}</p>
-                  <p className="text-sm quiz-text-muted">
-                    {t('common.questionSlash', {
-                      current: questionIndex + 1,
-                      total: questions.length,
-                    })}
-                  </p>
-                </div>
-                {quizState.isSessionActive && quizState.isTeacherLed && currentQuestion ? (
-                  <QuestionTimer
-                    timeLimitSeconds={currentQuestion.timeLimitSeconds}
-                    remainingSeconds={adminTimer.remainingSeconds}
-                    expired={adminTimer.expired}
-                    active={adminTimer.active}
-                  />
-                ) : null}
-                <QuestionCard
-                  markdown={currentQuestion.question}
-                  questionNumber={questionIndex + 1}
-                  totalQuestions={questions.length}
-                  questionType={currentQuestion.type}
-                />
-                <QuestionPreviewAnswers question={currentQuestion} />
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    disabled={busy || questions.length === 0 || questionIndex === 0}
-                    onClick={() =>
-                      runAction(() => setCurrentQuestionIndex(Math.max(0, questionIndex - 1)))
-                    }
-                    className="quiz-border-btn px-4 py-2"
-                  >
-                    {t('common.previous')}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={
-                      busy || questions.length === 0 || questionIndex >= questions.length - 1
-                    }
-                    onClick={() =>
-                      runAction(() =>
-                        setCurrentQuestionIndex(
-                          Math.min(questions.length - 1, questionIndex + 1),
-                        ),
-                      )
-                    }
-                    className="quiz-border-btn px-4 py-2"
-                  >
-                    {t('common.next')}
-                  </button>
-                </div>
-              </div>
-            </>
-          ) : (
-            <NoQuestionsMessage
-              subjectId={quizState.subjectId}
-              seminarId={quizState.seminarId}
-            />
-          )}
-        </section>
+        ) : null}
       </div>
+
+      {pending ? (
+        <GlassDialog
+          alert
+          open
+          onOpenChange={(open) => {
+            if (!open) setConfirm(null);
+          }}
+        >
+          <GlassDialogContent>
+            <GlassDialogTitle>{pending.title}</GlassDialogTitle>
+            <GlassDialogDescription>{pending.body}</GlassDialogDescription>
+            <GlassDialogFooter>
+              <GlassDialogClose>{t('common.cancel')}</GlassDialogClose>
+              <GlassDialogClose variant="solid" onClick={runConfirmed}>
+                {pending.action}
+              </GlassDialogClose>
+            </GlassDialogFooter>
+          </GlassDialogContent>
+        </GlassDialog>
+      ) : null}
     </Layout>
   );
 }

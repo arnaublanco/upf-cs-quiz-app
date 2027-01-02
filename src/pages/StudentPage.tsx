@@ -1,71 +1,117 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { onValue, ref, type DataSnapshot } from 'firebase/database';
 import { Layout } from '../components/Layout';
+import { GlassCard } from '../components/liquid-glass';
 import { QuestionCard } from '../components/QuestionCard';
 import { QuestionAnswer } from '../components/QuestionAnswer';
 import { QuizSummary } from '../components/QuizSummary';
 import { StudentNameForm } from '../components/StudentNameForm';
+import { QuizSessionCard } from '../components/QuizSessionCard';
+import { Stage } from '../components/Stage';
 import { QuestionTimer } from '../components/QuestionTimer';
+import { useJoinSession } from '../hooks/useJoinSession';
 import { useAuth } from '../hooks/useAuth';
 import { useQuizState } from '../hooks/useQuizState';
 import { useQuizLocale } from '../hooks/useQuizLocale';
 import { useQuestions } from '../hooks/useQuestions';
 import { useQuestionTimer } from '../hooks/useQuestionTimer';
 import { useSessionResponses } from '../hooks/useSessionResponses';
-import { sessionService, responsesService } from '../services';
+import { useSessionParticipants } from '../hooks/useSessionParticipants';
+import { responsesService } from '../services';
 import { parseStudentResponse } from '../lib/answers';
-import { participantNameStorageKey } from '../lib/participants';
+import { hasStudentAnsweredAllQuestions } from '../lib/sessionProgress';
 import { getClassHeader } from '../lib/subjects';
 import { database } from '../lib/firebase';
 import { responsePath } from '../lib/quizState';
-import { isTextQuestion, isMultipleChoiceQuestion, type AnswerIndex, type StudentResponse } from '../types/quiz';
+import type { StudentResponse } from '../types/quiz';
+
+const ADVANCE_DELAY_MS = 2000;
+
+interface SavedProgress {
+  sessionStartedAt: number;
+  index: number;
+  questionStartedAt: number;
+  finished: boolean;
+}
+
+function readProgress(studentId: string, sessionStartedAt: number): SavedProgress | null {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(`quiz-progress:${studentId}`) ?? 'null',
+    ) as SavedProgress | null;
+    if (
+      saved?.sessionStartedAt !== sessionStartedAt ||
+      !Number.isInteger(saved.index) ||
+      saved.index < 0 ||
+      typeof saved.questionStartedAt !== 'number' ||
+      typeof saved.finished !== 'boolean'
+    ) {
+      return null;
+    }
+    return saved;
+  } catch {
+    return null;
+  }
+}
+
+function saveProgress(studentId: string, progress: SavedProgress) {
+  try {
+    localStorage.setItem(`quiz-progress:${studentId}`, JSON.stringify(progress));
+  } catch {
+    // Storage can be unavailable (private mode); progress just won't survive a refresh.
+  }
+}
+
+function WaitingDots() {
+  const [dotCount, setDotCount] = useState(1);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setDotCount((prev) => (prev % 3) + 1);
+    }, 500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return <span className="inline-block w-[1.2em] text-left">{'.'.repeat(dotCount)}</span>;
+}
 
 export function StudentPage() {
   const { studentId, loading: authLoading, error: authError } = useAuth();
-  const { quizState, connected } = useQuizState();
+  const { quizState } = useQuizState();
   const { t } = useQuizLocale();
   const questions = useQuestions(quizState.subjectId, quizState.seminarId);
+  const participants = useSessionParticipants(
+    quizState.academicYear,
+    quizState.subjectId,
+    quizState.seminarId,
+  );
   const [localIndex, setLocalIndex] = useState(0);
   const [response, setResponse] = useState<StudentResponse | null>(null);
   const [textDraft, setTextDraft] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [sessionWasActive, setSessionWasActive] = useState(false);
-  const [studentName, setStudentName] = useState<string | null>(null);
   const [isEditingName, setIsEditingName] = useState(false);
-  const [joinError, setJoinError] = useState<string | null>(null);
-  const [localQuestionStartedAt, setLocalQuestionStartedAt] = useState(() => Date.now());
+  const [localQuestionStartedAt, setLocalQuestionStartedAt] = useState(0);
   const [hasFinishedQuiz, setHasFinishedQuiz] = useState(false);
-  const [mcDraft, setMcDraft] = useState<AnswerIndex | null>(null);
-  const sessionWasActiveRef = useRef(false);
-  const timerWasExpiredRef = useRef(false);
-  const isParticipantJoinedRef = useRef(false);
-
-  useEffect(() => {
-    if (!studentId) {
-      setStudentName(null);
-      return;
-    }
-
-    const storedName = sessionStorage.getItem(participantNameStorageKey(studentId));
-    setStudentName(storedName);
-  }, [studentId]);
-
-  function handleNameSubmit(name: string) {
-    if (!studentId) {
-      return;
-    }
-    sessionStorage.setItem(participantNameStorageKey(studentId), name);
-    setStudentName(name);
-    setIsEditingName(false);
-  }
+  const [appliedSessionKey, setAppliedSessionKey] = useState<string | null>(null);
 
   const classHeader = getClassHeader(quizState.subjectId, quizState.seminarId, quizState.locale);
-  const layoutProps = {
-    connected,
-    title: classHeader.title,
-    subtitle: classHeader.subtitle,
-  };
+
+  const selfPaced = quizState.isSessionActive && !quizState.isTeacherLed;
+  const sessionStartedAt = quizState.isSessionActive ? quizState.currentQuestionStartedAt : 0;
+
+  // Start each quiz from the saved progress, unless it's a new one.
+  if (studentId && sessionStartedAt > 0) {
+    const sessionKey = `${studentId}:${sessionStartedAt}`;
+    if (appliedSessionKey !== sessionKey) {
+      setAppliedSessionKey(sessionKey);
+      const saved = readProgress(studentId, sessionStartedAt);
+      setLocalIndex(saved?.index ?? 0);
+      setLocalQuestionStartedAt(saved?.questionStartedAt ?? 0);
+      setHasFinishedQuiz(saved?.finished ?? false);
+    }
+  }
 
   const activeIndex = quizState.isTeacherLed
     ? quizState.currentQuestionIndex
@@ -74,103 +120,79 @@ export function StudentPage() {
   const clampedIndex =
     questions.length === 0 ? 0 : Math.min(Math.max(activeIndex, 0), questions.length - 1);
   const currentQuestion = questions[clampedIndex];
-  const isText = currentQuestion ? isTextQuestion(currentQuestion) : false;
   const isLastQuestion = questions.length > 0 && clampedIndex === questions.length - 1;
 
   const hasAnswered = response !== null;
   const showFeedback = quizState.showResults && hasAnswered;
-  const deferSubmit = !quizState.isTeacherLed;
-  const hasPendingAnswer =
-    hasAnswered ||
-    (currentQuestion && isMultipleChoiceQuestion(currentQuestion) && mcDraft !== null) ||
-    (isText && textDraft.trim().length > 0);
-  const canAdvance = deferSubmit ? !submitting : hasPendingAnswer && !submitting;
-
-  useEffect(() => {
-    if (!deferSubmit) {
-      return;
-    }
-    setMcDraft(typeof response === 'number' ? response : null);
-  }, [clampedIndex, response, deferSubmit]);
-
-  useEffect(() => {
-    if (!quizState.isTeacherLed && quizState.isSessionActive) {
-      setLocalQuestionStartedAt(Date.now());
-    }
-  }, [clampedIndex, quizState.isTeacherLed, quizState.isSessionActive]);
 
   const timerStartedAt = quizState.isTeacherLed
     ? quizState.currentQuestionStartedAt
     : localQuestionStartedAt;
 
-  const timerActive =
-    quizState.isSessionActive &&
-    Boolean(currentQuestion) &&
-    !(isLastQuestion && hasAnswered);
-
+  // The countdown disappears once answered in teacher-led mode, or on the last question.
   const timer = useQuestionTimer(
     currentQuestion?.timeLimitSeconds ?? 0,
     timerStartedAt,
-    timerActive,
+    quizState.isSessionActive && !(hasAnswered && (quizState.isTeacherLed || isLastQuestion)),
   );
-
-  useEffect(() => {
-    if (!quizState.isSessionActive) {
-      sessionWasActiveRef.current = false;
-      timerWasExpiredRef.current = false;
-      return;
-    }
-
-    if (sessionWasActiveRef.current) {
-      return;
-    }
-
-    sessionWasActiveRef.current = true;
-
-    if (!quizState.isTeacherLed) {
-      setLocalIndex(0);
-      setLocalQuestionStartedAt(Date.now());
-      setHasFinishedQuiz(false);
-    }
-
-    timerWasExpiredRef.current = timer.expired;
-  }, [quizState.isSessionActive, quizState.isTeacherLed, timer.expired]);
-
-  useEffect(() => {
-    if (!quizState.isSessionActive || quizState.isTeacherLed) {
-      timerWasExpiredRef.current = false;
-      return;
-    }
-
-    if (!timer.expired) {
-      timerWasExpiredRef.current = false;
-      return;
-    }
-
-    if (timerWasExpiredRef.current) {
-      return;
-    }
-
-    timerWasExpiredRef.current = true;
-
-    if (localIndex >= questions.length - 1) {
-      return;
-    }
-
-    setLocalQuestionStartedAt(Date.now());
-    setLocalIndex((index) => Math.min(questions.length - 1, index + 1));
-  }, [
-    quizState.isTeacherLed,
-    quizState.isSessionActive,
-    timer.expired,
-    localIndex,
-    questions.length,
-  ]);
 
   const inputLocked =
     submitting ||
-    (quizState.isTeacherLed && hasAnswered && !quizState.showResults) ||
-    (quizState.isSessionActive && timer.expired);
+    timer.expired ||
+    (hasAnswered && !(quizState.isTeacherLed && quizState.showResults));
+
+  useEffect(() => {
+    if (quizState.isSessionActive) {
+      setSessionWasActive(true);
+    }
+  }, [quizState.isSessionActive]);
+
+  // The countdown only runs at the student's own pace, so reset it when leaving
+  // that mode and start it when entering. A restored start time is kept as is.
+  useEffect(() => {
+    if (selfPaced && localQuestionStartedAt === 0) {
+      setLocalQuestionStartedAt(Date.now());
+    } else if (!selfPaced && localQuestionStartedAt !== 0) {
+      setLocalQuestionStartedAt(0);
+    }
+  }, [selfPaced, localQuestionStartedAt]);
+
+  // Self-paced: move on shortly after an answer, or right away when time runs out.
+  useEffect(() => {
+    if (!selfPaced || submitting || !currentQuestion) {
+      return;
+    }
+
+    function goToNextQuestion() {
+      if (isLastQuestion) {
+        setHasFinishedQuiz(true);
+        return;
+      }
+      setLocalIndex(clampedIndex + 1);
+      setLocalQuestionStartedAt(Date.now());
+    }
+
+    if (hasAnswered) {
+      const timeout = window.setTimeout(goToNextQuestion, ADVANCE_DELAY_MS);
+      return () => window.clearTimeout(timeout);
+    }
+
+    if (timer.expired) {
+      goToNextQuestion();
+    }
+  }, [selfPaced, submitting, currentQuestion, isLastQuestion, clampedIndex, hasAnswered, timer.expired]);
+
+  // Remember progress on this device, so a refresh picks up where the student left off.
+  useEffect(() => {
+    if (studentId && selfPaced && sessionStartedAt > 0 && localQuestionStartedAt > 0) {
+      saveProgress(studentId, {
+        sessionStartedAt,
+        index: localIndex,
+        questionStartedAt: localQuestionStartedAt,
+        finished: hasFinishedQuiz,
+      });
+    }
+  }, [studentId, selfPaced, sessionStartedAt, localIndex, localQuestionStartedAt, hasFinishedQuiz]);
 
   const sessionResponsesEnabled =
     Boolean(studentId) && (quizState.isSessionActive || sessionWasActive);
@@ -181,88 +203,20 @@ export function StudentPage() {
     sessionResponsesEnabled,
   );
 
-  const hasParticipated = useMemo(() => {
-    if (!studentId) {
-      return false;
-    }
-    return Object.values(sessionResponses).some((questionResponses) =>
-      Object.prototype.hasOwnProperty.call(questionResponses, studentId),
-    );
-  }, [sessionResponses, studentId]);
+  const hasParticipated =
+    studentId !== null &&
+    Object.values(sessionResponses).some((questionResponses) => studentId in questionResponses);
 
   const showSummary =
     !quizState.isSessionActive && (sessionWasActive || hasParticipated);
 
-  useEffect(() => {
-    if (quizState.isSessionActive) {
-      setSessionWasActive(true);
-    }
-  }, [quizState.isSessionActive]);
+  const { studentName, saveName, joinError } = useJoinSession(studentId, quizState, !showSummary);
 
   useEffect(() => {
-    if (!studentId || !studentName || showSummary) {
-      setJoinError(null);
-      return;
-    }
-
-    let cancelled = false;
-    const { academicYear, subjectId, seminarId } = quizState;
-
-    void (async () => {
-      try {
-        setJoinError(null);
-        if (quizState.isSessionActive || !isParticipantJoinedRef.current) {
-          await sessionService.joinSession(academicYear, subjectId, seminarId, studentId, studentName);
-          if (!cancelled) {
-            isParticipantJoinedRef.current = true;
-          }
-        } else {
-          await sessionService.updateParticipantName(academicYear, subjectId, seminarId, studentId, studentName);
-        }
-      } catch (err: unknown) {
-        if (!cancelled) {
-          setJoinError(err instanceof Error ? err.message : t('student.joinFailed'));
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    studentId,
-    studentName,
-    showSummary,
-    quizState.isSessionActive,
-    quizState.academicYear,
-    quizState.subjectId,
-    quizState.seminarId,
-    t,
-  ]);
-
-  useEffect(() => {
-    if (!studentId || showSummary) {
-      return;
-    }
-
-    const { academicYear, subjectId, seminarId } = quizState;
-
-    return () => {
-      isParticipantJoinedRef.current = false;
-      void sessionService.leaveSession(academicYear, subjectId, seminarId, studentId);
-    };
-  }, [
-    studentId,
-    showSummary,
-    quizState.academicYear,
-    quizState.subjectId,
-    quizState.seminarId,
-  ]);
-
-  useEffect(() => {
+    // Clear the previous question's answer before listening to this one.
+    setResponse(null);
+    setTextDraft('');
     if (!studentId || !quizState.isSessionActive) {
-      setResponse(null);
-      setTextDraft('');
       return;
     }
 
@@ -297,276 +251,189 @@ export function StudentPage() {
     quizState.seminarId,
   ]);
 
-  const submitAnswer = useCallback(
-    async (answer: StudentResponse): Promise<boolean> => {
-      if (!studentId || !quizState.isSessionActive || submitting || !currentQuestion) {
-        return false;
-      }
-
-      if (quizState.isTeacherLed && hasAnswered) {
-        return false;
-      }
-
-      setSubmitting(true);
-      setSubmitError(null);
-
-      try {
-        await responsesService.submitQuestionResponse(
-          quizState.academicYear,
-          quizState.subjectId,
-          quizState.seminarId,
-          clampedIndex,
-          studentId,
-          answer,
-        );
-        if (!quizState.isTeacherLed) {
-          setResponse(answer);
-        }
-        return true;
-      } catch (err: unknown) {
-        setSubmitError(err instanceof Error ? err.message : t('student.submitFailed'));
-        return false;
-      } finally {
-        setSubmitting(false);
-      }
-    },
-    [
-      studentId,
-      quizState.isSessionActive,
-      quizState.isTeacherLed,
-      quizState.academicYear,
-      quizState.subjectId,
-      quizState.seminarId,
-      submitting,
-      hasAnswered,
-      clampedIndex,
-      currentQuestion,
-      t,
-    ],
-  );
-
-  const handleSelectChoice = useCallback(
-    (answer: AnswerIndex) => {
-      if (deferSubmit) {
-        setMcDraft(answer);
-        return;
-      }
-      void submitAnswer(answer);
-    },
-    [deferSubmit, submitAnswer],
-  );
-
-  const handleSubmitText = useCallback(
-    (answer: string) => {
-      void submitAnswer(answer);
-    },
-    [submitAnswer],
-  );
-
-  const handleAdvanceQuestion = useCallback(async () => {
-    if (!currentQuestion || submitting) {
+  async function submitAnswer(answer: StudentResponse) {
+    if (!studentId || !quizState.isSessionActive || submitting || hasAnswered) {
       return;
     }
 
-    if (!deferSubmit && !hasPendingAnswer) {
-      return;
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      await responsesService.submitQuestionResponse(
+        quizState.academicYear,
+        quizState.subjectId,
+        quizState.seminarId,
+        clampedIndex,
+        studentId,
+        answer,
+      );
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : t('student.submitFailed'));
+    } finally {
+      setSubmitting(false);
     }
-
-    if (!hasAnswered) {
-      let answer: StudentResponse | null = null;
-      if (isMultipleChoiceQuestion(currentQuestion)) {
-        answer = mcDraft;
-      } else if (isText) {
-        const trimmed = textDraft.trim();
-        answer = trimmed.length > 0 ? trimmed : null;
-      }
-
-      if (answer !== null) {
-        const submitted = await submitAnswer(answer);
-        if (!submitted) {
-          return;
-        }
-      }
-    }
-
-    if (isLastQuestion) {
-      setHasFinishedQuiz(true);
-      return;
-    }
-
-    setLocalIndex((index) => Math.min(questions.length - 1, index + 1));
-  }, [
-    currentQuestion,
-    submitting,
-    deferSubmit,
-    hasPendingAnswer,
-    hasAnswered,
-    mcDraft,
-    isText,
-    textDraft,
-    submitAnswer,
-    isLastQuestion,
-    questions.length,
-  ]);
+  }
 
   if (authLoading) {
     return (
-      <Layout {...layoutProps} connected={false}>
-        <p className="quiz-text-muted">{t('common.signingInAnonymous')}</p>
-      </Layout>
+      <Stage>
+        <GlassCard live className="w-full max-w-md p-6">
+          <div className="flex items-center justify-center py-4" aria-label={t('common.signingInAnonymous')}>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              className="size-6 animate-spin text-cyan-600"
+              aria-hidden
+            >
+              <path d="M21 12a9 9 0 1 1-6.2-8.56" />
+            </svg>
+          </div>
+        </GlassCard>
+      </Stage>
     );
   }
 
   if (authError) {
     return (
-      <Layout {...layoutProps} connected={false}>
-        <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-rose-200">
-          {authError}
-        </p>
-      </Layout>
+      <Stage>
+        <GlassCard live className="w-full max-w-md p-6">
+          <p className="text-sm text-rose-600">{authError}</p>
+        </GlassCard>
+      </Stage>
     );
   }
 
-  if (studentId && !studentName) {
-    return (
-      <Layout {...layoutProps}>
-        <StudentNameForm onSubmit={handleNameSubmit} />
-      </Layout>
-    );
-  }
+  const needsName = Boolean(studentId) && !studentName;
 
-  if (!quizState.isSessionActive && !showSummary) {
+  if (needsName || (!quizState.isSessionActive && !showSummary)) {
     return (
-      <Layout {...layoutProps}>
-        <div className="quiz-card p-8 text-center">
-          {isEditingName ? (
+      <Stage participants={participants}>
+        {needsName || isEditingName ? (
+          <GlassCard live className="w-full max-w-md p-6">
             <StudentNameForm
-              embedded
-              mode="edit"
               initialName={studentName ?? ''}
-              onSubmit={handleNameSubmit}
-              onCancel={() => setIsEditingName(false)}
+              onSubmit={(name) => {
+                saveName(name);
+                setIsEditingName(false);
+              }}
+              onCancel={needsName ? undefined : () => setIsEditingName(false)}
             />
-          ) : (
-            <>
-              <p className="text-lg font-medium quiz-text-body">{t('student.waitingTitle')}</p>
-              <p className="mt-2 text-sm quiz-text-muted">{t('student.waitingDescription')}</p>
-              {studentName ? (
-                <p className="mt-4 text-sm quiz-text-muted">
-                  <span>{studentName}</span>
-                  {' · '}
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingName(true)}
-                    className="text-cyan-600 underline-offset-2 hover:underline dark:text-cyan-400"
-                  >
-                    {t('student.editName')}
-                  </button>
-                </p>
-              ) : null}
-            </>
-          )}
-          {joinError ? (
-            <p className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
-              {joinError}
-            </p>
-          ) : null}
-        </div>
-      </Layout>
+          </GlassCard>
+        ) : (
+          <QuizSessionCard
+            title={classHeader.title}
+            seminar={classHeader.subtitle}
+            participantCount={Object.keys(participants).length}
+            studentName={studentName}
+            onEditName={() => setIsEditingName(true)}
+          />
+        )}
+        {joinError ? (
+          <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+            {joinError}
+          </p>
+        ) : null}
+      </Stage>
     );
   }
 
   if (!currentQuestion && !showSummary) {
     return (
-      <Layout {...layoutProps}>
-        <div className="quiz-card p-8 text-center">
-          <p className="text-lg font-medium quiz-text-body">{t('student.noQuestionsTitle')}</p>
+      <Stage>
+        <GlassCard live className="w-full max-w-md p-6 text-center">
+          <h3 className="text-lg font-semibold quiz-heading">{t('student.noQuestionsTitle')}</h3>
           <p className="mt-2 text-sm quiz-text-muted">
             {t('student.noQuestionsDescription')}{' '}
             <code className="quiz-inline-code">
               src/data/questions/{quizState.subjectId}/{quizState.seminarId}.json
             </code>
           </p>
-        </div>
-      </Layout>
+        </GlassCard>
+      </Stage>
     );
   }
 
   if (showSummary && studentId) {
     return (
-      <Layout {...layoutProps}>
-        <QuizSummary
-          questions={questions}
-          sessionResponses={sessionResponses}
-          studentId={studentId}
-        />
-      </Layout>
+      <QuizSummary
+        questions={questions}
+        sessionResponses={sessionResponses}
+        studentId={studentId}
+        classTitle={classHeader.title}
+        classSubtitle={classHeader.subtitle}
+      />
     );
   }
 
-  if (hasFinishedQuiz && quizState.isSessionActive && !quizState.isTeacherLed) {
+  if (hasFinishedQuiz && selfPaced) {
+    const finishedParticipants = Object.fromEntries(
+      Object.entries(participants).filter(
+        ([id]) =>
+          id === studentId ||
+          hasStudentAnsweredAllQuestions(id, questions.length, sessionResponses),
+      ),
+    );
     return (
-      <Layout {...layoutProps}>
-        <div className="quiz-card p-8 text-center">
-          <p className="text-lg font-medium quiz-text-body">{t('student.finishedTitle')}</p>
-          <p className="mt-2 text-sm quiz-text-muted">{t('student.finishedDescription')}</p>
-        </div>
-      </Layout>
+      <Stage participants={finishedParticipants}>
+        <GlassCard live className="w-full max-w-md p-6 text-center">
+          <h3 className="text-lg font-semibold quiz-heading">{t('student.finishedTitle')}</h3>
+          <p className="mt-2 text-sm quiz-text-muted">
+            {t('student.finishedDescription')}
+          </p>
+          <p className="mt-2 text-sm quiz-text-muted">
+            {t('student.finishedFloatingNames')}
+          </p>
+        </GlassCard>
+      </Stage>
     );
   }
 
   return (
-    <Layout {...layoutProps}>
-      {currentQuestion ? (
-        <QuestionTimer
-          timeLimitSeconds={currentQuestion.timeLimitSeconds}
-          remainingSeconds={timer.remainingSeconds}
-          expired={timer.expired}
-          active={timer.active}
-        />
-      ) : null}
-      <QuestionCard
-        markdown={currentQuestion.question}
-        questionNumber={clampedIndex + 1}
-        totalQuestions={questions.length}
-        questionType={currentQuestion.type}
-      />
+    <Layout>
+      <div className="flex min-h-[calc(100dvh-7rem)] flex-col justify-center">
+        <QuestionCard
+          question={currentQuestion}
+          questionNumber={clampedIndex + 1}
+          totalQuestions={questions.length}
+          classTitle={classHeader.title}
+          classSubtitle={classHeader.subtitle}
+          timer={
+            timer.active ? (
+              <QuestionTimer
+                remainingSeconds={timer.remainingSeconds}
+                expired={timer.expired}
+                progress={timer.progress}
+              />
+            ) : quizState.isTeacherLed && hasAnswered ? (
+              <p className="text-right text-sm quiz-text-muted">
+                {t('student.waitingForStudents')}
+                <WaitingDots />
+              </p>
+            ) : null
+          }
+        >
+          <QuestionAnswer
+            key={currentQuestion.id}
+            question={currentQuestion}
+            response={response}
+            textDraft={textDraft}
+            onSelectChoice={submitAnswer}
+            onTextDraftChange={setTextDraft}
+            onSubmitText={submitAnswer}
+            disabled={inputLocked}
+            showFeedback={showFeedback}
+            submitting={submitting}
+          />
+        </QuestionCard>
 
-      <QuestionAnswer
-        question={currentQuestion}
-        response={response}
-        textDraft={textDraft}
-        selectedChoice={deferSubmit ? mcDraft : null}
-        deferSubmit={deferSubmit}
-        onSelectChoice={handleSelectChoice}
-        onTextDraftChange={setTextDraft}
-        onSubmitText={handleSubmitText}
-        disabled={inputLocked}
-        showFeedback={showFeedback}
-        submitting={submitting}
-      />
-
-      {submitError ? (
-        <p className="mt-4 text-sm text-rose-400">{submitError}</p>
-      ) : null}
-
-      {!quizState.isTeacherLed && !hasFinishedQuiz ? (
-        <div className="mt-8 flex items-center justify-end gap-4">
-          <span className="text-sm quiz-text-muted">
-            {localIndex + 1} / {questions.length}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              void handleAdvanceQuestion();
-            }}
-            disabled={!canAdvance}
-            className="quiz-border-btn px-5 py-2.5"
-          >
-            {isLastQuestion ? t('common.finish') : t('common.next')}
-          </button>
-        </div>
-      ) : null}
+        {submitError ? (
+          <p className="mt-4 text-sm text-rose-400">{submitError}</p>
+        ) : null}
+      </div>
     </Layout>
   );
 }

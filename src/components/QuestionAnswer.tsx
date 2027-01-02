@@ -13,8 +13,6 @@ interface QuestionAnswerProps {
   question: Question;
   response: StudentResponse | null;
   textDraft: string;
-  selectedChoice?: AnswerIndex | null;
-  deferSubmit?: boolean;
   onSelectChoice: (index: AnswerIndex) => void;
   onTextDraftChange: (value: string) => void;
   onSubmitText: (value: string) => void;
@@ -27,8 +25,6 @@ export function QuestionAnswer({
   question,
   response,
   textDraft,
-  selectedChoice = null,
-  deferSubmit = false,
   onSelectChoice,
   onTextDraftChange,
   onSubmitText,
@@ -37,8 +33,7 @@ export function QuestionAnswer({
   submitting = false,
 }: QuestionAnswerProps) {
   if (isMultipleChoiceQuestion(question)) {
-    const selected =
-      selectedChoice ?? (typeof response === 'number' ? response : null);
+    const selected = typeof response === 'number' ? response : null;
     return (
       <AnswerOptions
         options={question.options}
@@ -62,7 +57,6 @@ export function QuestionAnswer({
         disabled={disabled}
         showFeedback={showFeedback}
         submitting={submitting}
-        showSubmitButton={!deferSubmit}
         variant="blank"
       />
     );
@@ -79,7 +73,6 @@ export function QuestionAnswer({
         disabled={disabled}
         showFeedback={showFeedback}
         submitting={submitting}
-        showSubmitButton={!deferSubmit}
         variant="output"
       />
     );

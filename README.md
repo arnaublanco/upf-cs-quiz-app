@@ -23,7 +23,7 @@ npm install
 1. Create a [Firebase project](https://console.firebase.google.com/).
 2. Enable **Realtime Database** (start in **locked mode**, then paste rules from `firebase.rules.json`).
 3. Enable **Authentication → Sign-in method → Anonymous** (students) and **Google** (instructor).
-4. In **Authentication → Settings → Authorized domains**, add `your-domain.com` and `localhost`.
+4. In **Authentication → Settings → Authorized domains**, add `arnaublanco.com` and `localhost`.
 5. Copy `.env.example` to `.env` and fill in your Firebase web app config plus your instructor email(s).
 
 ```bash
@@ -51,6 +51,17 @@ npm run dev
 ```
 
 Open `http://localhost:5173/quiz/` (Vite serves with the `/quiz/` base path).
+
+## Institution
+
+The university name and logo live in `src/data/institution.json`. A fork changes that file, not the screens.
+
+- `name` is the accessible label, and the text shown when there is no logo.
+- `shortName` is used in the browser tab (`UPF — Quiz`).
+- `logo` is a path under the deployed site, after the Vite base (`brand/logo.png` is `public/brand/logo.png`), or an absolute URL. Leave it out to show `name` as text.
+- `logoOnDark` is an optional second file used on the dark theme. If you only set `logo`, that image is used in both themes.
+
+The files in `public/brand/` are the Universitat Pompeu Fabra mark: `logo.png` for light theme and `logo-dark.png` for dark. They belong to UPF. Swap in your own logos if you use this app for another institution.
 
 ### 5. Build for GitHub Pages
 
@@ -106,6 +117,10 @@ Students use Firebase Anonymous Auth. Instructors use Google sign-in; only email
 - Anonymous auth is required for student reads/writes.
 - Students can inspect bundled JS and find correct answers in question JSON — use this for formative polling only.
 
+## Liquid Glass UI
+
+The interface uses the vendored [Liquid Glass kit](https://liquidglass.onemorethink.dev) in `src/components/liquid-glass/`. Keep the `@custom-variant dark` declaration in `src/index.css`: the app is light-only, and it prevents the kit's dark styles from following the operating-system theme. Preserve the local `shadow` option in `glass-select.tsx` and `glass-popup.tsx` when updating the kit.
+
 ## Tech stack
 
 - React 19 + Vite 6 + TypeScript
@@ -113,3 +128,4 @@ Students use Firebase Anonymous Auth. Instructors use Google sign-in; only email
 - React Router (`BrowserRouter`)
 - Firebase Realtime Database + Anonymous Auth
 - `react-markdown` + `remark-gfm` + `react-syntax-highlighter` (VS Dark Plus theme)
+? Quiz app is now public!

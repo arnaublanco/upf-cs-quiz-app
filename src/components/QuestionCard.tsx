@@ -1,108 +1,49 @@
-import { useMemo, type ReactNode } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { useTheme } from '../context/ThemeContext';
+import type { ReactNode } from 'react';
 import { useQuizLocale } from '../hooks/useQuizLocale';
-
-import type { QuestionType } from '../types/quiz';
+import { QUESTION_TYPE_KEYS } from '../lib/i18n';
+import type { Question } from '../types/quiz';
+import { QuestionMarkdown } from './QuestionMarkdown';
 
 interface QuestionCardProps {
-  markdown: string;
+  question: Question;
   questionNumber: number;
   totalQuestions: number;
-  questionType?: QuestionType;
-  embedded?: boolean;
+  classTitle: string;
+  classSubtitle: string;
+  timer: ReactNode;
+  children: ReactNode;
 }
 
 export function QuestionCard({
-  markdown,
+  question,
   questionNumber,
   totalQuestions,
-  questionType,
-  embedded = false,
+  classTitle,
+  classSubtitle,
+  timer,
+  children,
 }: QuestionCardProps) {
-  const { theme } = useTheme();
   const { t } = useQuizLocale();
-  const codeStyle = theme === 'dark' ? vscDarkPlus : oneLight;
 
-  const typeLabels: Record<QuestionType, string> = {
-    'multiple-choice': t('questionType.multipleChoice'),
-    'fill-in-the-blank': t('questionType.fillInTheBlank'),
-    'code-output': t('questionType.codeOutput'),
-  };
-
-  const components = useMemo(
-    () => ({
-      h2({ children }: { children?: ReactNode }) {
-        return <h2 className="mb-4 text-xl font-semibold quiz-heading">{children}</h2>;
-      },
-      p({ children }: { children?: ReactNode }) {
-        return <p className="mb-4 leading-relaxed quiz-text-body">{children}</p>;
-      },
-      code({
-        inline,
-        className,
-        children,
-      }: {
-        inline?: boolean;
-        className?: string;
-        children?: ReactNode;
-      }) {
-        const match = /language-(\w+)/.exec(className ?? '');
-        const language = match?.[1] ?? 'text';
-
-        if (!inline && match) {
-          return (
-            <SyntaxHighlighter
-              style={codeStyle}
-              language={language}
-              PreTag="div"
-              customStyle={{
-                margin: '1rem 0',
-                borderRadius: '0.75rem',
-                fontSize: '0.875rem',
-                lineHeight: '1.6',
-                padding: '1rem',
-              }}
-              showLineNumbers={language === 'python'}
-            >
-              {String(children).replace(/\n$/, '')}
-            </SyntaxHighlighter>
-          );
-        }
-
-        return <code className="quiz-inline-code">{children}</code>;
-      },
-    }),
-    [codeStyle],
-  );
-
-  return embedded ? (
-    <div className="quiz-prose">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-        {markdown}
-      </ReactMarkdown>
-    </div>
-  ) : (
-    <article className="quiz-card p-6">
+  return (
+    <article className="quiz-card overflow-hidden px-6 pt-6 pb-12">
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <div>
+          <p className="text-2xl font-semibold quiz-heading">{classTitle}</p>
+          <p className="mt-0.5 text-base quiz-text-muted">{classSubtitle}</p>
+        </div>
+        {timer}
+      </div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <p className="text-sm font-medium quiz-accent">
           {t('common.questionOf', { current: questionNumber, total: totalQuestions })}
         </p>
-        {questionType ? (
-          <span className="rounded-full border border-slate-300 px-2 py-0.5 text-xs quiz-text-muted dark:border-slate-600">
-            {typeLabels[questionType]}
-          </span>
-        ) : null}
+        <span className="rounded-full border border-slate-300 px-2 py-0.5 text-xs quiz-text-muted">
+          {t(QUESTION_TYPE_KEYS[question.type])}
+        </span>
       </div>
-      <div className="quiz-prose">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-          {markdown}
-        </ReactMarkdown>
-      </div>
+      <QuestionMarkdown markdown={question.question} />
+      {children}
     </article>
   );
 }
