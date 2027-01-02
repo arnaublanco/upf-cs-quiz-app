@@ -117,6 +117,10 @@ Students use Firebase Anonymous Auth. Instructors use Google sign-in; only email
 - Anonymous auth is required for student reads/writes.
 - Students can inspect bundled JS and find correct answers in question JSON — use this for formative polling only.
 
+## Liquid Glass UI
+
+The interface uses the vendored [Liquid Glass kit](https://liquidglass.onemorethink.dev) in `src/components/liquid-glass/`. Keep the `@custom-variant dark` declaration in `src/index.css`: the app is light-only, and it prevents the kit's dark styles from following the operating-system theme. Preserve the local `shadow` option in `glass-select.tsx` and `glass-popup.tsx` when updating the kit.
+
 ## Tech stack
 
 - React 19 + Vite 6 + TypeScript
